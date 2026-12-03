@@ -137,7 +137,9 @@
       "@tailwindcss/oxide"
     ],
     "overrides": {
-      "@typescript-eslint/typescript-estree>minimatch": "^11.0.1",
+      "@typescript-eslint/typescript-estree>minimatch": "^11.0.7",
+      "eslint>cross-spawn": "^7.1.0",
+      "glob@14>minimatch": "^11.0.7",
       "import-from-string>esbuild": "^0.28.1",
       "vite-plugin-fake-server>esbuild": "^0.28.1",
       "stylelint-config-recommended-vue>stylelint-config-html": "1.1.0",
