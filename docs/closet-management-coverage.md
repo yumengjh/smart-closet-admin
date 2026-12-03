@@ -17,6 +17,10 @@
 | `style-terms`    |      3 | 风格词审核   |
 | `tryon`          |     22 | 实时试穿     |
 
+## 等待时间
+
+“鱼搭业务 → 等待时间”（`/closet/eta`）使用 `closet:models:read` 查看，使用 `closet:models:write` 手动设置、恢复计算模式或重新计算。重新计算只统计最近 14 天的成功样本；不足 5 条时保留原值。
+
 ## 试穿功能与权限
 
 菜单 `/closet/tryon`，组件键 `closet-tryon`，需要 `closet:tryon:read`。五个页签为资源与用量、试穿设置、运营账户、会话诊断、用户策略。业务用户列表提供试穿策略直达入口。

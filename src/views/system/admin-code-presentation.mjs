@@ -82,7 +82,8 @@ const definitions = {
     "closet-templates": ["模板审核", "搭配模板人工审核。"],
     "closet-style-terms": ["风格词审核", "助手学到的风格词人工审核。"],
     "closet-feedback": ["用户反馈", "鱼搭用户的问题与建议，查看、处理与回复。"],
-    "closet-models": ["模型调配", "管理上游服务商、模型和备用路由。"]
+    "closet-models": ["模型调配", "管理上游服务商、模型和备用路由。"],
+    "closet-eta": ["等待时间", "管理用户端等待时间预估。"]
   },
   ipRuleType: {
     ALLOW: ["允许访问", "命中该规则的 IP 或网段允许访问 API。"],
