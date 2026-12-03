@@ -10,6 +10,7 @@ import RiSettings3Line from "~icons/ri/settings-3-line?raw";
 import RiRobot2Line from "~icons/ri/robot-2-line?raw";
 import RiImageLine from "~icons/ri/image-line?raw";
 import RiImageAddLine from "~icons/ri/image-add-line?raw";
+import RiTimerLine from "~icons/ri/timer-line?raw";
 import RiImageEditLine from "~icons/ri/image-edit-line?raw";
 import RiBookOpenLine from "~icons/ri/book-open-line?raw";
 import RiMoneyCnyCircleLine from "~icons/ri/money-cny-circle-line?raw";
@@ -81,7 +82,8 @@ const icons = [
   ["ri/shield-check-line", RiShieldCheckLine],
   ["ri/price-tag-3-line", RiPriceTag3Line],
   ["ri/vidicon-line", RiVidiconLine],
-  ["ri/feedback-line", RiFeedbackLine]
+  ["ri/feedback-line", RiFeedbackLine],
+  ["ri/timer-line", RiTimerLine]
 ];
 
 icons.forEach(([name, icon]) => {
