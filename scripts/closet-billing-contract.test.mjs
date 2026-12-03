@@ -144,6 +144,8 @@ for (const line of (
   if (
     m &&
     path &&
+    // 服务商余额来源 /models/providers/{id}/billing 属于模型调配，由模型页的客户端负责
+    !path.startsWith("/models/") &&
     (path.includes("/billing") ||
       path.endsWith("/points") ||
       path.endsWith("/entitlements"))

@@ -36,6 +36,7 @@ const cases = [
   ["probeTryOnAccount", ["id/1"], "post", "/accounts/id%2F1/probe"],
   ["updateTryOnAccountBudget", ["id/1", 3000], "post", "/accounts/id%2F1/budget", { budgetPoints: 3000 }],
   ["getTryOnPool", [], "get", "/pool"],
+  ["getTryOnVendors", [], "get", "/vendors"],
   ["getTryOnReferenceSource", [], "get", "/reference-source"],
   ["getTryOnUsage", [], "get", "/usage"],
   ["listTryOnSessions", [], "get", "/sessions"],
