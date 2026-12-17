@@ -397,7 +397,10 @@ onMounted(async () => {
             <el-option label="数据导出" value="closet-exports" />
             <el-option label="模板审核" value="closet-templates" />
             <el-option label="风格词审核" value="closet-style-terms" />
-            <el-option label="用户反馈" value="closet-feedback" /></el-select
+            <el-option label="用户反馈" value="closet-feedback" />
+            <el-option
+              label="公告管理"
+              value="closet-announcements" /></el-select
         ></el-form-item>
         <el-form-item label="图标"
           ><el-input v-model="form.icon" placeholder="例如 ri/menu-line"
