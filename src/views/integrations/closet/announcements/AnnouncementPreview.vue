@@ -35,7 +35,7 @@ const blocks = computed<Block[]>(() =>
     })
 );
 const heading = computed(() => props.title.trim() || "公告标题");
-// 摘要没填时取正文第一段，横幅截 40 字，消息中心截 60 字。
+// 摘要没填时取正文第一段，消息中心截 60 字；横幅只显示标题。
 const firstParagraph = computed(
   () =>
     blocks.value.find(
@@ -44,16 +44,12 @@ const firstParagraph = computed(
 );
 const cut = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max)}…` : text;
-const lead = computed(() =>
-  cut(props.summary.trim() || firstParagraph.value, 40)
-);
 const inboxLead = computed(() =>
   cut(props.summary.trim() || firstParagraph.value, 60)
 );
 const tag = computed(() =>
   props.level === "INFO" ? "" : LEVEL_LABEL[props.level]
 );
-const buttonText = computed(() => props.action?.text.trim() || "去看看");
 
 // 级别图标（与用户端 NoticeGlyph 同款路径）：一般是喇叭，新功能是闪光星，活动是礼盒，重要是圆形感叹号。
 const GLYPHS: Record<AnnouncementLevel, string[]> = {
@@ -82,75 +78,8 @@ const glyphPaths = computed(() => GLYPHS[props.level] ?? GLYPHS.INFO);
     <div class="screen">
       <div class="status-bar" />
 
-      <!-- 打开弹窗：背景是简化的今天页，盖遮罩，中间是弹窗卡片 -->
-      <template v-if="placement === 'POPUP'">
-        <div class="app-top">
-          <span class="logo" /><span class="dots"><i /><i /><i /></span>
-        </div>
-        <div class="grey tall" />
-        <div class="grey" />
-        <div class="grey short" />
-        <div class="mask" />
-        <div class="popup">
-          <div class="p-scroll">
-            <img v-if="imageUrl" class="p-image" :src="imageUrl" alt="" />
-            <div v-else class="p-band">
-              <span class="p-badge"
-                ><svg
-                  :class="'glyph'"
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path v-for="d in glyphPaths" :key="d" :d="d" /></svg
-              ></span>
-            </div>
-            <div class="p-text">
-              <div class="p-meta">
-                <span v-if="tag" class="tag" :class="`lv-${level}`">{{
-                  tag
-                }}</span
-                ><span class="day">今天</span>
-              </div>
-              <h2 class="p-title">{{ heading }}</h2>
-              <template v-for="(block, index) in blocks" :key="index">
-                <p v-if="block.kind === 'p'" class="p-para">{{ block.text }}</p>
-                <ul v-else class="p-list">
-                  <li v-for="(line, row) in block.items" :key="row">
-                    {{ line }}
-                  </li>
-                </ul>
-              </template>
-            </div>
-          </div>
-          <div class="p-actions">
-            <div v-if="action" class="btn primary">{{ buttonText }}</div>
-            <div class="btn" :class="action ? 'text' : 'primary'">知道了</div>
-          </div>
-          <span class="p-x"
-            ><svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" /></svg
-          ></span>
-        </div>
-      </template>
-
-      <!-- 顶部横幅：顶栏下方悬浮的居中圆角条 -->
-      <template v-else-if="placement === 'TOP_BAR'">
+      <!-- 顶部横幅：顶栏下方悬浮的居中圆角条，只显示标题 -->
+      <template v-if="placement === 'TOP_BAR'">
         <div class="app-top">
           <span class="logo" /><span class="dots"><i /><i /><i /></span>
         </div>
@@ -189,111 +118,25 @@ const glyphPaths = computed(() => GLYPHS[props.level] ?? GLYPHS.INFO);
         <div class="grey short" />
       </template>
 
-      <!-- 今天页、试穿页横幅 -->
-      <template
-        v-else-if="placement === 'TODAY_BANNER' || placement === 'TRY_BANNER'"
-      >
-        <div class="page-title">
-          {{ placement === "TODAY_BANNER" ? "今天" : "试穿" }}
-        </div>
-        <div class="track">
-          <div class="card">
-            <img v-if="imageUrl" class="thumb" :src="imageUrl" alt="" />
-            <span v-else class="thumb ph"
-              ><svg
-                :class="'glyph'"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path v-for="d in glyphPaths" :key="d" :d="d" /></svg
-            ></span>
-            <span class="copy">
-              <span class="c-title"
-                ><span v-if="tag" class="tag" :class="`lv-${level}`">{{
-                  tag
-                }}</span
-                ><b>{{ heading }}</b></span
-              >
-              <small v-if="lead">{{ lead }}</small>
-            </span>
-            <span v-if="closable" class="c-x"
-              ><svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6L6 18" /></svg
-            ></span>
-            <svg
-              v-else
-              class="arrow c-arrow"
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </div>
-          <div class="card next" />
-        </div>
-        <div class="bars"><i class="on" /><i /><i /></div>
-        <div class="grey tall" />
-        <div class="grey" />
-        <div class="grey short" />
-      </template>
-
-      <!-- 登录页：简化表单，顶部居中悬浮一条 -->
+      <!-- 登录页横幅：样子与顶部横幅一致，悬浮在表单上方 -->
       <template v-else-if="placement === 'LOGIN'">
-        <div class="login-pill" :class="{ important: level === 'IMPORTANT' }">
-          <span class="l-icon"
-            ><svg
-              :class="'glyph'"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path v-for="d in glyphPaths" :key="d" :d="d" /></svg
-          ></span>
-          <span class="l-title">{{ heading }}</span>
+        <div class="ticker login" :class="{ important: level === 'IMPORTANT' }">
           <svg
-            class="arrow"
-            width="12"
-            height="12"
+            :class="'glyph t-glyph'"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2.2"
+            stroke-width="1.6"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path d="M9 6l6 6-6 6" />
+            <path v-for="d in glyphPaths" :key="d" :d="d" />
           </svg>
-          <span v-if="closable" class="l-x"
+          <span class="t-title">{{ heading }}</span>
+          <span v-if="closable" class="t-x"
             ><svg
               width="12"
               height="12"
@@ -513,141 +356,6 @@ const glyphPaths = computed(() => GLYPHS[props.level] ?? GLYPHS.INFO);
   background: var(--action-bg);
 }
 
-.btn.text {
-  color: var(--muted-strong);
-}
-
-/* 打开弹窗 */
-.mask {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 40%);
-}
-
-.popup {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  width: 300px;
-  max-height: 520px;
-  overflow: hidden;
-  background: var(--surface);
-  border-radius: 24px;
-  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 45%);
-  transform: translate(-50%, -50%);
-}
-
-.p-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.p-image {
-  display: block;
-  width: 100%;
-  max-height: 200px;
-  object-fit: contain;
-  background: var(--surface-alt);
-}
-
-.p-band {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 76px;
-  color: var(--nt-fg);
-  background: linear-gradient(to bottom, var(--nt-bg), var(--surface));
-}
-
-.p-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  background: var(--surface);
-  border-radius: 50%;
-}
-
-.p-text {
-  padding: 14px 22px 8px;
-}
-
-.p-meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 18px;
-}
-
-.p-title {
-  margin: 8px 0 10px;
-  font-size: 19px;
-  font-weight: 650;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.p-para {
-  margin: 0 0 12px;
-  font-size: 14px;
-  line-height: 1.75;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.p-list {
-  padding: 0;
-  margin: 0 0 12px;
-  font-size: 14px;
-  line-height: 1.75;
-  list-style: none;
-}
-
-.p-list li {
-  position: relative;
-  padding-left: 16px;
-  overflow-wrap: anywhere;
-}
-
-.p-list li::before {
-  position: absolute;
-  top: 0.75em;
-  left: 2px;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  content: "";
-  background: var(--muted-subtle);
-  border-radius: 50%;
-}
-
-.p-actions {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 22px 20px;
-}
-
-.p-x {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border-radius: 50%;
-}
-
 /* 顶部横幅 */
 .ticker {
   position: absolute;
@@ -701,179 +409,9 @@ const glyphPaths = computed(() => GLYPHS[props.level] ?? GLYPHS.INFO);
   color: var(--muted);
 }
 
-/* 今天、试穿横幅 */
-.track {
-  display: flex;
-  gap: 10px;
-  overflow: hidden;
-}
-
-.card {
-  display: flex;
-  flex: 0 0 calc(100% - 28px);
-  gap: 12px;
-  align-items: center;
-  box-sizing: border-box;
-  min-width: 0;
-  height: 76px;
-  padding: 0 12px 0 10px;
-  overflow: hidden;
-  background: var(--surface);
-  border-radius: 16px;
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.card.next {
-  padding: 0;
-}
-
-.thumb {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  background: var(--surface-alt);
-  border-radius: 12px;
-}
-
-.thumb.ph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--nt-fg);
-  background: var(--nt-bg);
-}
-
-.copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.c-title {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-width: 0;
-}
-
-.c-title b {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.copy small {
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.c-x {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  color: var(--muted);
-}
-
-.arrow {
-  flex: none;
-  color: var(--muted-subtle);
-}
-
-.bars {
-  display: flex;
-  gap: 2px;
-  justify-content: center;
-  margin: 6px 0 14px;
-}
-
-.bars i {
-  width: 14px;
-  height: 3px;
-  background: var(--line);
-  border-radius: 2px;
-}
-
-.bars i.on {
-  width: 22px;
-  background: var(--ink);
-}
-
-/* 登录页 */
-.login-pill {
-  position: absolute;
+/* 登录页横幅 */
+.ticker.login {
   top: 34px;
-  left: 50%;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  height: 40px;
-  padding: 0 12px 0 6px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  border-radius: 20px;
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 10px 28px -14px #00000040;
-  transform: translateX(-50%);
-}
-
-.login-pill.important {
-  background: color-mix(in srgb, var(--warning-bg) 92%, transparent);
-}
-
-.login-pill .arrow {
-  margin-left: 8px;
-}
-
-.l-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-right: 8px;
-  color: var(--nt-fg);
-  background: var(--nt-bg);
-  border-radius: 50%;
-}
-
-.l-title {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.l-x {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 40px;
-  margin-right: -12px;
-  margin-left: 4px;
-  color: var(--muted);
 }
 
 .auth-title {

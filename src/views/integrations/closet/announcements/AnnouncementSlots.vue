@@ -124,35 +124,19 @@ onMounted(load);
     <div class="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
       <div class="flex flex-wrap justify-center gap-4 lg:self-start">
         <div class="mini">
-          <div class="mini-caption">“今天”页</div>
+          <div class="mini-caption">登录后的主界面</div>
           <div class="mini-screen">
-            <div class="zone zone-top" :class="{ hot: hot === 'TOP_BAR' }">
-              <b>{{ number("TOP_BAR") }}</b> 顶部条
-            </div>
             <div class="mini-head">
               今天
               <span class="bell" :class="{ hot: hot === 'INBOX' }"
                 ><b>{{ number("INBOX") }}</b></span
               >
             </div>
-            <div class="zone" :class="{ hot: hot === 'TODAY_BANNER' }">
-              <b>{{ number("TODAY_BANNER") }}</b> 横幅
+            <div class="zone zone-top" :class="{ hot: hot === 'TOP_BAR' }">
+              <b>{{ number("TOP_BAR") }}</b> 顶部横幅
             </div>
             <div class="block" />
             <div class="block short" />
-            <div class="zone zone-popup" :class="{ hot: hot === 'POPUP' }">
-              <b>{{ number("POPUP") }}</b> 打开弹窗
-            </div>
-          </div>
-        </div>
-        <div class="mini">
-          <div class="mini-caption">试穿页</div>
-          <div class="mini-screen">
-            <div class="mini-head">试穿</div>
-            <div class="zone" :class="{ hot: hot === 'TRY_BANNER' }">
-              <b>{{ number("TRY_BANNER") }}</b> 横幅
-            </div>
-            <div class="block" />
           </div>
         </div>
         <div class="mini">
@@ -162,14 +146,14 @@ onMounted(load);
             <div class="field" />
             <div class="field" />
             <div class="zone" :class="{ hot: hot === 'LOGIN' }">
-              <b>{{ number("LOGIN") }}</b> 小卡片
+              <b>{{ number("LOGIN") }}</b> 登录页横幅
             </div>
           </div>
         </div>
         <p
           class="w-full text-center text-xs text-[var(--el-text-color-secondary)]"
         >
-          ⑥ 消息中心：铃铛里的“公告”分组、“我的 → 公告”与公告列表页
+          ③ 消息中心：处理中心的“公告”分组、“我的 → 公告”与公告列表页（存档）
         </p>
       </div>
 
@@ -304,16 +288,6 @@ onMounted(load);
 
 .zone-top {
   margin: -2px -4px 6px;
-}
-
-.zone-popup {
-  position: absolute;
-  right: 14px;
-  bottom: 24px;
-  left: 14px;
-  text-align: center;
-  background: var(--el-color-warning-light-9);
-  border-color: var(--el-color-warning);
 }
 
 .zone.hot,

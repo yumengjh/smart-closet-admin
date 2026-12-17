@@ -3,13 +3,7 @@ import type { ApiResponse } from "../user";
 import type { Page } from "./management";
 
 /** 鱼搭公告（鱼搭 docs/design/2026-12-17-公告：投放位置、曝光与阅读统计设计.md）。 */
-export type AnnouncementSlot =
-  | "POPUP"
-  | "TOP_BAR"
-  | "TODAY_BANNER"
-  | "TRY_BANNER"
-  | "LOGIN"
-  | "INBOX";
+export type AnnouncementSlot = "TOP_BAR" | "LOGIN" | "INBOX";
 export type AnnouncementFrequency =
   | "ONCE"
   | "DAILY"
@@ -159,36 +153,19 @@ export type AnnouncementStats = {
   platforms: { platform: string; impressions: number }[];
 };
 
-export const SLOT_ORDER: AnnouncementSlot[] = [
-  "POPUP",
-  "TOP_BAR",
-  "TODAY_BANNER",
-  "TRY_BANNER",
-  "LOGIN",
-  "INBOX"
-];
+export const SLOT_ORDER: AnnouncementSlot[] = ["TOP_BAR", "LOGIN", "INBOX"];
 export const SLOT_LABEL: Record<AnnouncementSlot, string> = {
-  POPUP: "打开弹窗",
-  TOP_BAR: "全站顶部条",
-  TODAY_BANNER: "今天页横幅",
-  TRY_BANNER: "试穿页横幅",
-  LOGIN: "登录页",
+  TOP_BAR: "顶部横幅",
+  LOGIN: "登录页横幅",
   INBOX: "消息中心"
 };
 export const SLOT_WHERE: Record<AnnouncementSlot, string> = {
-  POPUP: "登录后进入主界面约 1.5 秒居中弹出，配图在上，带“知道了”",
-  TOP_BAR: "主界面顶栏下方，所有已登录页面，一行标题，点开看详情",
-  TODAY_BANNER: "“今天”页问候语下方，一张矮卡片：缩略图、标题、摘要",
-  TRY_BANNER: "试穿页顶部，样子同今天页横幅",
-  LOGIN: "登录、注册、找回密码页表单下方，只给未登录访客",
-  INBOX: "处理中心“公告”分组、“我的 → 公告”与公告列表页，未读带红点"
+  TOP_BAR: "登录后所有主界面，悬浮在屏幕上方居中，只显示标题，点开看详情",
+  LOGIN: "登录、注册、找回密码页，样子和顶部横幅一致，只给未登录访客",
+  INBOX: "处理中心“公告”分组、“我的 → 公告”与公告列表页，作为存档，未读带红点"
 };
-/** 只有横幅类位置的条数可调（1～3）；弹窗、登录页固定 1，消息中心不限。 */
-export const SLOT_MAX_EDITABLE: AnnouncementSlot[] = [
-  "TOP_BAR",
-  "TODAY_BANNER",
-  "TRY_BANNER"
-];
+/** 只有顶部横幅的条数可调（1～3）；登录页横幅固定 1，消息中心不限。 */
+export const SLOT_MAX_EDITABLE: AnnouncementSlot[] = ["TOP_BAR"];
 export const FREQUENCY_LABEL: Record<AnnouncementFrequency, string> = {
   ONCE: "只出现一次",
   DAILY: "每天最多一次",

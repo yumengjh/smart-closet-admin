@@ -80,11 +80,7 @@ const form = reactive({
 
 const defaultFrequency = (slot: AnnouncementSlot): AnnouncementFrequency =>
   slotSettings.value.find(item => item.slot === slot)?.defaultFrequency ??
-  (slot === "POPUP"
-    ? "ONCE"
-    : slot === "LOGIN"
-      ? "EVERY_OPEN"
-      : "UNTIL_CLOSED");
+  (slot === "LOGIN" ? "EVERY_OPEN" : "UNTIL_CLOSED");
 for (const slot of SLOT_ORDER)
   form.placements[slot] = { on: false, frequency: defaultFrequency(slot) };
 
@@ -153,7 +149,7 @@ const dirty = computed(() => !current.value || snapshot() !== saved.value);
 const locked = computed(() => !writable.value || saving.value);
 const state = computed(() => current.value?.state);
 const QUIET_SLOTS: AnnouncementSlot[] = ["TOP_BAR", "LOGIN", "INBOX"];
-/** 鱼搭的规则：不可关闭只允许“重要”级别，且位置只在顶部条、登录页、消息中心。 */
+/** 鱼搭的规则：不可关闭只允许“重要”级别，且位置只在顶部横幅、登录页、消息中心。 */
 const canUnclose = computed(
   () =>
     form.level === "IMPORTANT" &&
@@ -170,7 +166,7 @@ const isPublished = computed(() => current.value?.publishState === "PUBLISHED");
 const selectedSlots = computed(() =>
   SLOT_ORDER.filter(slot => form.placements[slot].on)
 );
-const previewSlot = ref<AnnouncementSlot>("POPUP");
+const previewSlot = ref<AnnouncementSlot>("TOP_BAR");
 watch(
   selectedSlots,
   slots => {
@@ -313,7 +309,7 @@ const validate = () => {
   if (data.endsAtMs - data.startsAtMs > 90 * DAY)
     return "一条公告最长展示 90 天";
   if (!data.closable && !canUnclose.value)
-    return "只有“重要”级别、只投放在顶部条、登录页或消息中心的公告可以设为不可关闭";
+    return "只有“重要”级别、只投放在顶部横幅、登录页或消息中心的公告可以设为不可关闭";
   if (data.endsAtMs <= data.startsAtMs) return "结束时间要晚于开始时间";
   return "";
 };
@@ -513,7 +509,9 @@ onBeforeUnmount(() => {
         <el-form-item label="标题">
           <el-input v-model="form.title" maxlength="30" show-word-limit />
         </el-form-item>
-        <el-form-item label="摘要（今天 / 试穿横幅、公告列表和消息中心的第二行显示；不填则取正文第一段）">
+        <el-form-item
+          label="摘要（消息中心与公告列表的第二行显示；不填则取正文第一段；横幅只显示标题）"
+        >
           <el-input v-model="form.summary" maxlength="60" show-word-limit />
         </el-form-item>
         <el-form-item
@@ -583,7 +581,7 @@ onBeforeUnmount(() => {
           <span class="ml-3 text-xs text-[var(--el-text-color-secondary)]">{{
             canUnclose
               ? "不可关闭的公告到期自动消失（如维护进行中）"
-              : "只有“重要”级别、且只投放在顶部条、登录页或消息中心的公告才能设为不可关闭，当前已锁定为可关闭"
+              : "只有“重要”级别、且只投放在顶部横幅、登录页或消息中心的公告才能设为不可关闭，当前已锁定为可关闭"
           }}</span>
         </el-form-item>
 
@@ -686,7 +684,7 @@ onBeforeUnmount(() => {
           </el-radio-group>
         </div>
         <AnnouncementPreview
-          :placement="selectedSlots.length ? previewSlot : 'POPUP'"
+          :placement="selectedSlots.length ? previewSlot : 'TOP_BAR'"
           :title="form.title"
           :summary="form.summary"
           :body="form.body"
@@ -699,7 +697,7 @@ onBeforeUnmount(() => {
           v-if="!selectedSlots.length"
           class="mt-3 text-center text-xs text-[var(--el-text-color-secondary)]"
         >
-          还没选投放位置，这里按打开弹窗预览
+          还没选投放位置，这里按顶部横幅预览
         </p>
       </div>
     </div>
