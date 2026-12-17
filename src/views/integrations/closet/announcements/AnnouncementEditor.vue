@@ -513,7 +513,7 @@ onBeforeUnmount(() => {
         <el-form-item label="标题">
           <el-input v-model="form.title" maxlength="30" show-word-limit />
         </el-form-item>
-        <el-form-item label="摘要（横幅与顶部条显示；不填则取正文第一段）">
+        <el-form-item label="摘要（今天 / 试穿横幅、公告列表和消息中心的第二行显示；不填则取正文第一段）">
           <el-input v-model="form.summary" maxlength="60" show-word-limit />
         </el-form-item>
         <el-form-item
