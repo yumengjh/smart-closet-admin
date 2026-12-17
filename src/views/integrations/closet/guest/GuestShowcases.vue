@@ -231,7 +231,9 @@ onMounted(() => void load());
           <span v-else>还没有发布过</span>
         </div>
         <el-button :loading="loading" @click="load">刷新</el-button>
-        <el-button :loading="previewing" @click="runPreview">预览</el-button>
+        <el-button :loading="previewing" @click="runPreview">{{
+          previewing ? "生成中，第一次可能要一分多钟" : "预览"
+        }}</el-button>
         <el-tooltip
           :disabled="!!preview && !hasError"
           :content="
