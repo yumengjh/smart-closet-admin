@@ -35,6 +35,7 @@ export type NavigationMenu = {
     | "closet-samples"
     | "closet-style-terms"
     | "closet-feedback"
+    | "closet-announcements"
     | "closet-models"
     | "closet-eta"
     | "closet-tryon"

@@ -57,6 +57,9 @@ const definitions = {
     "closet:feedback:write": ["处理鱼搭用户反馈", "改状态、回复、写内部备注、删除，开关未登录反馈。"],
     "closet:models:read": ["查看模型调配", "读取服务商、模型与路由状态。"],
     "closet:models:write": ["管理模型调配", "管理服务商、模型与路由。"],
+    "closet:announcement:read": ["查看鱼搭公告", "读取公告、数据统计与位置设置。"],
+    "closet:announcement:write": ["编辑鱼搭公告", "新建与编辑公告、发给测试名单、上传配图、修改位置设置。"],
+    "closet:announcement:publish": ["发布鱼搭公告", "正式发布、撤下和删除公告。"],
     "resume:manage": ["管理公开简历", "允许查看和编辑公开简历的全部内容。"]
   },
   navigationComponent: {
@@ -82,6 +85,7 @@ const definitions = {
     "closet-templates": ["模板审核", "搭配模板人工审核。"],
     "closet-style-terms": ["风格词审核", "助手学到的风格词人工审核。"],
     "closet-feedback": ["用户反馈", "鱼搭用户的问题与建议，查看、处理与回复。"],
+    "closet-announcements": ["公告管理", "给鱼搭用户发公告，管理投放位置，查看曝光与阅读统计。"],
     "closet-models": ["模型调配", "管理上游服务商、模型和备用路由。"],
     "closet-eta": ["等待时间", "管理用户端等待时间预估。"]
   },
@@ -126,6 +130,14 @@ const definitions = {
     CLOSET_TEMPLATE_REVIEW: ["审核鱼搭模板", "修改模板审核状态、启用与加分。"],
     CLOSET_STYLE_TERM_APPROVE: ["批准鱼搭风格词", "风格词进入全站词表并对所有用户生效。"],
     CLOSET_STYLE_TERM_REJECT: ["驳回鱼搭风格词", "风格词不进入全站词表，对提出者也不再生效。"],
+    CLOSET_ANNOUNCEMENT_CREATE: ["新建鱼搭公告", "创建公告草稿，日志不记标题与正文。"],
+    CLOSET_ANNOUNCEMENT_EDIT: ["编辑鱼搭公告", "修改公告内容、位置或受众，日志只记改了哪些字段。"],
+    CLOSET_ANNOUNCEMENT_TEST: ["公告发给测试名单", "公告进入测试中，只有测试名单能看到。"],
+    CLOSET_ANNOUNCEMENT_PUBLISH: ["发布鱼搭公告", "公告正式发布，按开始时间对用户生效。"],
+    CLOSET_ANNOUNCEMENT_WITHDRAW: ["撤下鱼搭公告", "公告立即从所有位置消失。"],
+    CLOSET_ANNOUNCEMENT_DELETE: ["删除鱼搭公告", "公告及其曝光、阅读统计被物理删除。"],
+    CLOSET_ANNOUNCEMENT_IMAGE: ["更换或移除公告配图", "上传或移除公告配图。"],
+    CLOSET_ANNOUNCEMENT_SLOT: ["修改公告位置设置", "开关位置、调整条数、默认频率或备注。"],
     LOGIN_FAILED: ["登录失败", "用户登录验证未通过。"],
     LOGIN_SUCCEEDED: ["登录成功", "用户成功完成登录。"],
     TOKEN_REFRESHED: ["刷新登录会话", "使用刷新令牌签发了新的访问令牌。"],
