@@ -18,7 +18,8 @@ import { isClosetServiceUnavailable } from "@/api/closet/errors";
 import { useCurrentPermissions } from "@/composables/useCurrentPermissions";
 import { message } from "@/utils/message";
 import ClosetUnavailable from "../ClosetUnavailable.vue";
-import { formatTime, percent, useClosetRequest } from "../useClosetRequest";
+import { percent, useClosetRequest } from "../useClosetRequest";
+import { formatShanghai } from "./shanghai";
 import AnnouncementEditor from "./AnnouncementEditor.vue";
 import AnnouncementSlots from "./AnnouncementSlots.vue";
 import AnnouncementStats from "./AnnouncementStats.vue";
@@ -310,11 +311,11 @@ onMounted(() => void load());
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="时间" width="170">
+          <el-table-column label="时间（上海时间）" width="170">
             <template #default="{ row }">
-              <div class="text-xs">{{ formatTime(row.startsAtMs) }}</div>
+              <div class="text-xs">{{ formatShanghai(row.startsAtMs) }}</div>
               <div class="text-xs text-[var(--el-text-color-secondary)]">
-                至 {{ formatTime(row.endsAtMs) }}
+                至 {{ formatShanghai(row.endsAtMs) }}
               </div>
             </template>
           </el-table-column>

@@ -37,7 +37,7 @@ import {
 import { isClosetServiceUnavailable } from "@/api/closet/errors";
 import { useCurrentPermissions } from "@/composables/useCurrentPermissions";
 import { message } from "@/utils/message";
-import { formatTime } from "../useClosetRequest";
+import { formatShanghai, fromPickerDate, toPickerDate } from "./shanghai";
 import AnnouncementPreview from "./AnnouncementPreview.vue";
 import AudienceEditor from "./AudienceEditor.vue";
 
@@ -98,7 +98,7 @@ const fill = (item: ClosetAnnouncement) => {
   form.actionUrl = item.action?.url ?? "";
   form.closable = item.closable;
   form.weight = item.weight;
-  form.range = [new Date(item.startsAtMs), new Date(item.endsAtMs)];
+  form.range = [toPickerDate(item.startsAtMs), toPickerDate(item.endsAtMs)];
   for (const slot of SLOT_ORDER)
     form.placements[slot] = { on: false, frequency: defaultFrequency(slot) };
   for (const placement of item.placements)
@@ -116,21 +116,27 @@ const fill = (item: ClosetAnnouncement) => {
   saved.value = snapshot();
 };
 
-const payload = (): AnnouncementFields => {
+/** edit=true 时按 PATCH 语义：空摘要、空正文传空串清空，没有按钮传空文字加空链接清空（null 在鱼搭表示“不改”）。 */
+const payload = (edit = false): AnnouncementFields => {
   const now = Date.now();
-  const [start, end] = form.range ?? [new Date(now), new Date(now + 7 * DAY)];
+  const [start, end] = form.range ?? [
+    toPickerDate(now),
+    toPickerDate(now + 7 * DAY)
+  ];
   return {
     title: form.title.trim(),
-    summary: form.summary.trim() || null,
-    body: form.body.trim() || null,
+    summary: form.summary.trim() || (edit ? "" : null),
+    body: form.body.trim() || (edit ? "" : null),
     level: form.level,
     action: form.actionText.trim()
       ? { text: form.actionText.trim(), url: form.actionUrl.trim() }
-      : null,
+      : edit
+        ? { text: "", url: "" }
+        : null,
     closable: form.closable,
     weight: form.weight,
-    startsAtMs: start.getTime(),
-    endsAtMs: end.getTime(),
+    startsAtMs: fromPickerDate(start),
+    endsAtMs: fromPickerDate(end),
     placements: SLOT_ORDER.filter(slot => form.placements[slot].on).map(
       slot => ({
         slot,
@@ -146,6 +152,18 @@ const dirty = computed(() => !current.value || snapshot() !== saved.value);
 
 const locked = computed(() => !writable.value || saving.value);
 const state = computed(() => current.value?.state);
+const QUIET_SLOTS: AnnouncementSlot[] = ["TOP_BAR", "LOGIN", "INBOX"];
+/** 鱼搭的规则：不可关闭只允许“重要”级别，且位置只在顶部条、登录页、消息中心。 */
+const canUnclose = computed(
+  () =>
+    form.level === "IMPORTANT" &&
+    SLOT_ORDER.filter(slot => form.placements[slot].on).every(slot =>
+      QUIET_SLOTS.includes(slot)
+    )
+);
+watch(canUnclose, allowed => {
+  if (!allowed) form.closable = true;
+});
 const isPublished = computed(() => current.value?.publishState === "PUBLISHED");
 
 // ---- 预览 ----
@@ -283,6 +301,19 @@ const validate = () => {
   if ((data.body?.length ?? 0) > 2000) return "正文最多 2000 字";
   if (data.action && data.action.text.length > 8) return "按钮文字最多 8 字";
   if (data.action && !data.action.url) return "请填写按钮链接";
+  if (
+    data.action &&
+    !(
+      (/^\/[A-Za-z0-9/_\-?=&.]{0,199}$/.test(data.action.url) &&
+        !data.action.url.startsWith("//")) ||
+      /^https:\/\/\S+$/.test(data.action.url)
+    )
+  )
+    return "按钮链接只收站内路径（如 /try）或 https 链接";
+  if (data.endsAtMs - data.startsAtMs > 90 * DAY)
+    return "一条公告最长展示 90 天";
+  if (!data.closable && !canUnclose.value)
+    return "只有“重要”级别、只投放在顶部条、登录页或消息中心的公告可以设为不可关闭";
   if (data.endsAtMs <= data.startsAtMs) return "结束时间要晚于开始时间";
   return "";
 };
@@ -314,7 +345,7 @@ const save = async (quiet = false) => {
       fill(
         (
           await editClosetAnnouncement(current.value.id, {
-            ...payload(),
+            ...payload(true),
             revision: current.value.revision,
             bumpContentVersion: form.bump
           })
@@ -410,7 +441,7 @@ onMounted(async () => {
       await loadImage();
     } else {
       const now = Date.now();
-      form.range = [new Date(now), new Date(now + 7 * DAY)];
+      form.range = [toPickerDate(now), toPickerDate(now + 7 * DAY)];
       form.placements.INBOX = { on: true, frequency: "UNTIL_CLOSED" };
       for (const slot of SLOT_ORDER)
         form.placements[slot].frequency = defaultFrequency(slot);
@@ -548,14 +579,18 @@ onBeforeUnmount(() => {
           </el-form-item>
         </div>
         <el-form-item label="可关闭">
-          <el-switch v-model="form.closable" />
-          <span class="ml-3 text-xs text-[var(--el-text-color-secondary)]"
-            >只有“重要”级别投放在顶部条时才能设为不可关闭（如维护进行中）</span
-          >
+          <el-switch v-model="form.closable" :disabled="!canUnclose" />
+          <span class="ml-3 text-xs text-[var(--el-text-color-secondary)]">{{
+            canUnclose
+              ? "不可关闭的公告到期自动消失（如维护进行中）"
+              : "只有“重要”级别、且只投放在顶部条、登录页或消息中心的公告才能设为不可关闭，当前已锁定为可关闭"
+          }}</span>
         </el-form-item>
 
         <h3 class="mb-3 mt-2 text-sm font-semibold">时间</h3>
-        <el-form-item label="开始与结束（结束必填，最长 90 天，到点自动下线）">
+        <el-form-item
+          label="开始与结束（上海时间；结束必填，最长 90 天，到点自动下线）"
+        >
           <el-date-picker
             v-model="form.range"
             type="datetimerange"
@@ -631,9 +666,9 @@ onBeforeUnmount(() => {
           v-if="current"
           class="mt-4 text-xs text-[var(--el-text-color-secondary)]"
         >
-          创建 {{ formatTime(current.createdAtMs)
+          创建（上海时间） {{ formatShanghai(current.createdAtMs)
           }}{{ current.createdBy ? ` · ${current.createdBy}` : "" }}； 最近修改
-          {{ formatTime(current.updatedAtMs)
+          {{ formatShanghai(current.updatedAtMs)
           }}{{ current.updatedBy ? ` · ${current.updatedBy}` : "" }}； 内容版本
           {{ current.contentVersion }}
         </p>
@@ -685,7 +720,7 @@ onBeforeUnmount(() => {
           <div>
             {{
               form.range
-                ? `${form.range[0].toLocaleString()} 至 ${form.range[1].toLocaleString()}`
+                ? `${formatShanghai(fromPickerDate(form.range[0]))} 至 ${formatShanghai(fromPickerDate(form.range[1]))}（上海时间）`
                 : "—"
             }}
           </div>
