@@ -115,16 +115,15 @@ export type GuestSnapshotVariant = {
   models: GuestSnapshotImage[];
   creations: GuestSnapshotImage[];
 };
-export type GuestSnapshotBody = {
+/** 预览摘要（契约 1.18.0）：游客实际读到的快照第二版是正式接口响应的净化副本，后台只看摘要。 */
+export type GuestPreviewSummary = {
   version: string;
-  publishedAtMs: number;
   season: string;
   variants: Partial<Record<GuestVariant, GuestSnapshotVariant>>;
-  presets: unknown[];
 };
 export type GuestPreview = {
   draftId: string;
-  snapshot: GuestSnapshotBody;
+  summary: GuestPreviewSummary;
   checks: GuestCheck[];
   stats: { images: number; bytes: number };
 };

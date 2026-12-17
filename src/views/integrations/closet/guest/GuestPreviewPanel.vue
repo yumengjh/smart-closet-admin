@@ -18,7 +18,7 @@ defineOptions({ name: "ClosetGuestPreviewPanel" });
 const props = defineProps<{ preview: GuestPreview }>();
 
 const variants = computed(() =>
-  GUEST_VARIANTS.filter(variant => props.preview.snapshot.variants[variant])
+  GUEST_VARIANTS.filter(variant => props.preview.summary.variants[variant])
 );
 const active = ref<GuestVariant>();
 const current = computed(() => {
@@ -26,7 +26,7 @@ const current = computed(() => {
     active.value && variants.value.includes(active.value)
       ? active.value
       : variants.value[0];
-  return variant ? props.preview.snapshot.variants[variant] : undefined;
+  return variant ? props.preview.summary.variants[variant] : undefined;
 });
 const currentName = computed({
   get: () =>
