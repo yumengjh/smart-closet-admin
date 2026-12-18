@@ -262,10 +262,10 @@ export const bindGuestShowcase = (
 export const unbindGuestShowcase = (variant: GuestVariant) =>
   http.request<void>("delete", variantPath(variant));
 
-/** 第一次生成要把展柜图片全部转一遍，可能要一分多钟；之后有缓存会快很多。 */
+/** 第一次生成要把展柜图片全部转一遍，可能要几分钟；之后有缓存会快很多。等待上限与管理后端 APP_CLOSET_SLOW_READ_TIMEOUT（默认 5 分钟）一致。 */
 export const previewGuest = () =>
   http.request<ApiResponse<GuestPreview>>("post", `${root}/preview`, {
-    timeout: 180000
+    timeout: 300000
   });
 export const getGuestPreviewMedia = (draftId: string, file: string) =>
   http.request<Blob>(
@@ -275,7 +275,7 @@ export const getGuestPreviewMedia = (draftId: string, file: string) =>
   );
 export const publishGuest = () =>
   http.request<ApiResponse<GuestPublishResult>>("post", `${root}/publish`, {
-    timeout: 180000
+    timeout: 300000
   });
 export const getGuestSnapshots = () =>
   http.request<ApiResponse<{ items: GuestSnapshotItem[] }>>(
