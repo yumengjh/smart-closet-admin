@@ -60,6 +60,9 @@ const definitions = {
     "closet:announcement:read": ["查看鱼搭公告", "读取公告、数据统计与位置设置。"],
     "closet:announcement:write": ["编辑鱼搭公告", "新建与编辑公告、发给测试名单、上传配图、修改位置设置。"],
     "closet:announcement:publish": ["发布鱼搭公告", "正式发布、撤下和删除公告。"],
+    "closet:guest:read": ["查看鱼搭游客体验", "读取游客开关、展柜、快照、统计、访问记录与封禁名单。"],
+    "closet:guest:write": ["设置鱼搭游客体验", "改开关与限流、绑定或解绑展柜账号、新增或解除封禁。"],
+    "closet:guest:publish": ["发布游客快照", "正式发布游客看到的内容，或切回旧版本。"],
     "resume:manage": ["管理公开简历", "允许查看和编辑公开简历的全部内容。"]
   },
   navigationComponent: {
@@ -86,6 +89,7 @@ const definitions = {
     "closet-style-terms": ["风格词审核", "助手学到的风格词人工审核。"],
     "closet-feedback": ["用户反馈", "鱼搭用户的问题与建议，查看、处理与回复。"],
     "closet-announcements": ["公告管理", "给鱼搭用户发公告，管理投放位置，查看曝光与阅读统计。"],
+    "closet-guest": ["游客体验", "没登录的人看到的内容与规则：开关限流、展柜、统计、访问记录与封禁。"],
     "closet-models": ["模型调配", "管理上游服务商、模型和备用路由。"],
     "closet-eta": ["等待时间", "管理用户端等待时间预估。"]
   },
@@ -138,6 +142,14 @@ const definitions = {
     CLOSET_ANNOUNCEMENT_DELETE: ["删除鱼搭公告", "公告及其曝光、阅读统计被物理删除。"],
     CLOSET_ANNOUNCEMENT_IMAGE: ["更换或移除公告配图", "上传或移除公告配图。"],
     CLOSET_ANNOUNCEMENT_SLOT: ["修改公告位置设置", "开关位置、调整条数、默认频率或备注。"],
+    CLOSET_GUEST_SETTINGS: ["修改游客体验设置", "改总开关、入口、限流、条数上限、保存天数或自动发布。"],
+    CLOSET_GUEST_BIND: ["绑定展柜账号", "给某个分套绑定展柜账号，日志只记分套，不记账号与密码。"],
+    CLOSET_GUEST_UNBIND: ["解绑展柜账号", "解除某个分套的展柜账号。"],
+    CLOSET_GUEST_PREVIEW: ["预览游客内容", "生成一份尚未发布的游客内容草稿。"],
+    CLOSET_GUEST_PUBLISH: ["发布游客快照", "把展柜账号里的内容发布成游客看到的新版本。"],
+    CLOSET_GUEST_ACTIVATE: ["切回游客快照版本", "把游客看到的内容切回某个旧版本。"],
+    CLOSET_GUEST_BLOCK_ADD: ["新增游客封禁", "封禁一个 IP 或网段，日志不记地址与原因。"],
+    CLOSET_GUEST_BLOCK_DELETE: ["解除游客封禁", "删除一条封禁。"],
     LOGIN_FAILED: ["登录失败", "用户登录验证未通过。"],
     LOGIN_SUCCEEDED: ["登录成功", "用户成功完成登录。"],
     TOKEN_REFRESHED: ["刷新登录会话", "使用刷新令牌签发了新的访问令牌。"],

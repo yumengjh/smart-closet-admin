@@ -63,6 +63,7 @@ export const routeComponentRegistry: Record<
     import("@/views/integrations/closet/feedback/index.vue"),
   "closet-announcements": () =>
     import("@/views/integrations/closet/announcements/index.vue"),
+  "closet-guest": () => import("@/views/integrations/closet/guest/index.vue"),
   "closet-models": () => import("@/views/integrations/closet/models/index.vue"),
   "closet-eta": () => import("@/views/integrations/closet/eta/index.vue"),
   "closet-billing-settings": () =>

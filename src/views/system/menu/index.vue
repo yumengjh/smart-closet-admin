@@ -400,7 +400,9 @@ onMounted(async () => {
             <el-option label="用户反馈" value="closet-feedback" />
             <el-option
               label="公告管理"
-              value="closet-announcements" /></el-select
+              value="closet-announcements" /><el-option
+              label="游客体验"
+              value="closet-guest" /></el-select
         ></el-form-item>
         <el-form-item label="图标"
           ><el-input v-model="form.icon" placeholder="例如 ri/menu-line"

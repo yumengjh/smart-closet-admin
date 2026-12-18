@@ -31,6 +31,7 @@ export type NavigationRoute = {
     | "closet-style-terms"
     | "closet-feedback"
     | "closet-announcements"
+    | "closet-guest"
     | "closet-models"
     | "closet-eta"
     | "closet-tryon"

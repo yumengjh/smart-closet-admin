@@ -43,6 +43,7 @@ import RiPriceTag3Line from "~icons/ri/price-tag-3-line?raw";
 import RiVidiconLine from "~icons/ri/vidicon-line?raw";
 import RiFeedbackLine from "~icons/ri/feedback-line?raw";
 import RiMegaphoneLine from "~icons/ri/megaphone-line?raw";
+import RiUserSearchLine from "~icons/ri/user-search-line?raw";
 
 // 后端菜单的 icon 字段使用这里注册的 key（如 ri/pulse-line），新增菜单图标需在此补充
 const icons = [
@@ -85,7 +86,8 @@ const icons = [
   ["ri/vidicon-line", RiVidiconLine],
   ["ri/feedback-line", RiFeedbackLine],
   ["ri/timer-line", RiTimerLine],
-  ["ri/megaphone-line", RiMegaphoneLine]
+  ["ri/megaphone-line", RiMegaphoneLine],
+  ["ri/user-search-line", RiUserSearchLine]
 ];
 
 icons.forEach(([name, icon]) => {
