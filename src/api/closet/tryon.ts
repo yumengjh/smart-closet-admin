@@ -20,6 +20,8 @@ export type TryOnSettingsValue = {
   premiumEnabled: boolean;
   premiumDailySeconds: number;
   premiumSessionSeconds: number;
+  /** 标准档 XMax 模型；旧版鱼搭不返回。 */
+  standardModel?: "x2.1" | "x2.2" | "x2.2-flash";
 };
 export type TryOnSettings = { revision: number; value: TryOnSettingsValue };
 export type TryOnPolicy = {
