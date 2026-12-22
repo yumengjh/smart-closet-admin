@@ -36,12 +36,14 @@ const userActions: Record<string, string> = {
   PASSWORD_CHANGED: "修改密码",
   PROFILE_UPDATED: "修改资料",
   SESSIONS_REVOKED: "退出其他设备",
-  DEACTIVATED: "注销账号"
+  DEACTIVATED: "注销账号",
+  REACTIVATED: "取消注销"
 };
 const adminActions: Record<string, string> = {
   USER_CREATED: "创建用户",
   USER_ENABLED: "启用用户",
   USER_DISABLED: "禁用用户",
+  USER_PURGED: "删除已注销账号",
   ROLE_CHANGED: "修改角色",
   PASSWORD_RESET: "重置密码",
   SESSIONS_REVOKED: "退出全部设备",
@@ -160,5 +162,32 @@ export const lastSeen = (user: {
           label: `活跃于 ${relativeTime(user.lastActiveAtMs)}`
         }
       : { at: null, label: "从未登录" };
+/** 账号状态：注销中的写明还剩几天。 */
+export const accountState = (
+  user: {
+    enabled: boolean;
+    deactivatedAtMs: number | null;
+    purgeAtMs?: number | null;
+  },
+  now = Date.now()
+): { label: string; type: "success" | "info" | "warning" | "danger" } => {
+  if (user.purgeAtMs) {
+    const days = Math.ceil((user.purgeAtMs - now) / 86400000);
+    return {
+      label: days > 0 ? `注销中，剩 ${days} 天` : "注销中，等待删除",
+      type: "danger"
+    };
+  }
+  if (user.deactivatedAtMs)
+    return { label: "已注销，数据保留", type: "warning" };
+  return user.enabled
+    ? { label: "正常", type: "success" }
+    : { label: "已停用", type: "info" };
+};
+/** 注销账号的订单等记录换成了 deleted- 开头的随机编号。 */
+export const ownerLabel = (owner?: string | null) =>
+  owner?.startsWith("deleted-")
+    ? `已注销用户 · ${owner.slice(8)}`
+    : (owner ?? "—");
 export const initial = (text?: string | null) =>
   (text?.trim()?.[0] ?? "?").toUpperCase();

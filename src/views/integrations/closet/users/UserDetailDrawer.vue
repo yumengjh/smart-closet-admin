@@ -11,6 +11,7 @@ import {
   type LoginLock,
   listClosetUserSessions,
   listPortableLinks,
+  purgeClosetUser,
   resetClosetUserPassword,
   revokeClosetUserSessions,
   revokePortableLink,
@@ -28,6 +29,7 @@ import {
 import { isClosetServiceUnavailable } from "@/api/closet/errors";
 import ClosetUnavailable from "../ClosetUnavailable.vue";
 import TemporaryPasswordDialog from "./TemporaryPasswordDialog.vue";
+import UserAvatar from "./UserAvatar.vue";
 import { useCurrentPermissions } from "@/composables/useCurrentPermissions";
 import { message } from "@/utils/message";
 import { ElMessageBox } from "element-plus";
@@ -37,13 +39,13 @@ import { useRouter } from "vue-router";
 import { useClosetRequest } from "../useClosetRequest";
 import {
   accountActionName,
+  accountState,
   actionSource,
   actionSourceTypes,
   actorLabel,
   dateTime,
   eventDetailText,
   garmentStatusNames,
-  initial,
   lastSeen,
   registeredViaNames,
   relativeTime
@@ -162,15 +164,51 @@ const garmentTotal = computed(() =>
 );
 const quotaPercent = (used: number, limit: number) =>
   limit <= 0 ? 100 : Math.min(100, Math.round((used / limit) * 100));
-const statusText = computed(() =>
-  !detail.value
-    ? ""
-    : detail.value.deactivatedAtMs
-      ? "已注销"
-      : detail.value.enabled
-        ? "已启用"
-        : "已禁用"
-);
+const closingText = computed(() => {
+  const user = detail.value;
+  if (!user?.deactivatedAtMs) return "";
+  const when = `用户于 ${dateTime(user.deactivatedAtMs)} 申请注销`;
+  return user.purgeAtMs
+    ? `${when}，${dateTime(user.purgeAtMs)} 之后删除全部数据。在那之前本人登录可以取消，这里也可以取消。`
+    : `${when}。当时的说明是保留数据，所以不会自动删除。可以恢复账号，或由你立即删除。`;
+});
+/** 不能撤销，要再输入一遍用户名。删除后这个用户就查不到了，所以关掉详情。 */
+const purge = async () => {
+  if (!detail.value || !can("closet:user:delete") || saving.value) return;
+  const username = detail.value.username;
+  try {
+    await ElMessageBox.prompt(
+      `衣物、搭配、照片和其他个人数据会全部删除，不能找回。输入用户名 ${username} 确认。`,
+      "立即删除账号",
+      {
+        type: "warning",
+        confirmButtonText: "永久删除",
+        confirmButtonClass: "el-button--danger",
+        cancelButtonText: "取消",
+        inputValidator: value => value === username || "用户名不一致"
+      }
+    );
+  } catch {
+    return;
+  }
+  saving.value = true;
+  try {
+    const { data } = await purgeClosetUser(username);
+    emit("changed");
+    if (data.state === "PURGED") {
+      message("账号已删除，图片在后台陆续删除", { type: "success" });
+      emit("update:modelValue", false);
+    } else {
+      message("还有任务在跑，跑完后会自动删除", { type: "warning" });
+      await load();
+    }
+  } catch (error) {
+    if (isClosetServiceUnavailable(error)) unavailable.value = true;
+    else message("没有删除成功，请刷新后重试", { type: "error" });
+  } finally {
+    saving.value = false;
+  }
+};
 const unlock = () =>
   writeAccount(
     clearClosetUserLoginLock,
@@ -306,28 +344,20 @@ const clearTemporaryPassword = () => {
       <el-skeleton v-if="!detail" :rows="8" animated />
       <template v-else>
         <header class="profile">
-          <span
+          <UserAvatar
             class="avatar"
-            :class="{ 'avatar-muted': !detail.enabled }"
-            aria-hidden="true"
-            >{{ initial(detail.displayName || detail.username) }}</span
-          >
+            :avatar="detail.avatar"
+            :name="detail.displayName || detail.username"
+            :muted="!detail.enabled"
+          />
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="truncate text-lg font-semibold">
                 {{ detail.username }}
               </h3>
-              <el-tag
-                :type="
-                  detail.deactivatedAtMs
-                    ? 'danger'
-                    : detail.enabled
-                      ? 'success'
-                      : 'info'
-                "
-                effect="plain"
-                >{{ statusText }}</el-tag
-              >
+              <el-tag :type="accountState(detail).type" effect="plain">{{
+                accountState(detail).label
+              }}</el-tag>
               <el-tag
                 v-if="detail.role === 'ADMIN'"
                 type="warning"
@@ -394,7 +424,7 @@ const clearTemporaryPassword = () => {
             type="warning"
             :closable="false"
             show-icon
-            :title="`用户于 ${dateTime(detail.deactivatedAtMs)} 自助注销，账号已停用，数据保留。启用账号即可恢复。`"
+            :title="closingText"
           />
         </div>
 
@@ -427,7 +457,23 @@ const clearTemporaryPassword = () => {
             :plain="detail.enabled"
             :disabled="saving"
             @click="updateStatus"
-            >{{ detail.enabled ? "禁用用户" : "启用用户" }}</el-button
+            >{{
+              detail.enabled
+                ? "禁用用户"
+                : detail.purgeAtMs
+                  ? "取消注销"
+                  : detail.deactivatedAtMs
+                    ? "恢复账号"
+                    : "启用用户"
+            }}</el-button
+          >
+          <el-button
+            v-if="detail.deactivatedAtMs && can('closet:user:delete')"
+            type="danger"
+            plain
+            :disabled="saving"
+            @click="purge"
+            >立即删除</el-button
           >
         </div>
 
@@ -871,22 +917,9 @@ const clearTemporaryPassword = () => {
 }
 
 .avatar {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
   width: 52px;
   height: 52px;
   font-size: 20px;
-  font-weight: 600;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  border-radius: 50%;
-}
-
-.avatar-muted {
-  color: var(--el-text-color-secondary);
-  background: var(--el-fill-color);
 }
 
 .name-line {

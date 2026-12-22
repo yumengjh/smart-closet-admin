@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownerLabel } from "../accountLabels";
 import { computed, onMounted, reactive, ref } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import {
@@ -328,11 +329,11 @@ onMounted(() => {
           prop="status"
           label="状态"
           min-width="120"
-        /><el-table-column
-          prop="redeemedByUserKey"
-          label="userKey"
-          min-width="200"
-        /><el-table-column label="兑换时间" min-width="180"
+        /><el-table-column label="兑换用户" min-width="200"
+          ><template #default="{ row }">{{
+            ownerLabel(row.redeemedByUserKey)
+          }}</template></el-table-column
+        ><el-table-column label="兑换时间" min-width="180"
           ><template #default="{ row }">{{
             formatTime(row.redeemedAtMs)
           }}</template></el-table-column

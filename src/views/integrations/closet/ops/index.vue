@@ -7,10 +7,12 @@ import {
   getClosetOps,
   getClosetAssistantTokenBudget,
   getClosetMailUsage,
+  getClosetFileDeletions,
   getClosetMonitor,
   getClosetTasks,
   getClosetOperationLog,
   type MailUsage,
+  type FileDeletions,
   type MonitorStatus,
   type OpsStatus,
   type SiteTokenBudget,
@@ -42,6 +44,7 @@ const health = ref<OpsStatus>();
 const tokenBudget = ref<SiteTokenBudget>();
 const mail = ref<MailUsage>();
 const monitor = ref<MonitorStatus>();
+const deletions = ref<FileDeletions>();
 const mailDays = ref(7);
 const mailPurposeNames: Record<string, string> = {
   REGISTER_CODE: "注册验证码",
@@ -113,8 +116,14 @@ const load = () =>
       }
       if (tab.value === "mail")
         return { mail: (await getClosetMailUsage(mailDays.value)).data };
-      if (tab.value === "monitor")
-        return { monitor: (await getClosetMonitor()).data };
+      if (tab.value === "monitor") {
+        const [status, files] = await Promise.all([
+          getClosetMonitor(),
+          // 旧版鱼搭没有这个接口，其余内容照常显示。
+          getClosetFileDeletions().catch(() => undefined)
+        ]);
+        return { monitor: status.data, deletions: files?.data };
+      }
       if (tab.value === "tasks")
         return {
           tasks: (
@@ -146,6 +155,7 @@ const load = () =>
       tokenBudget.value = result.tokenBudget;
       mail.value = result.mail;
       monitor.value = result.monitor;
+      deletions.value = result.deletions;
       tasks.value = result.tasks;
       logs.value = result.logs;
     }
@@ -543,6 +553,18 @@ onMounted(() => void load());
         </el-card>
       </template>
       <template v-if="tab === 'monitor' && monitor">
+        <el-alert
+          v-if="deletions"
+          :type="deletions.failing ? 'warning' : 'info'"
+          :closable="false"
+          show-icon
+          :title="
+            deletions.pending
+              ? `${deletions.pending} 组图片等待删除，最早一组是 ${formatTime(deletions.oldestCreatedAtMs)} 加入的${deletions.failing ? `；其中 ${deletions.failing} 组多次失败，仍在重试，请检查存储桶` : ''}`
+              : '没有等待删除的图片'
+          "
+          description="回收站彻底删除和注销账号的图片在后台删除，这里显示还没删完的。注销账号的图片会隔一天再检查一遍，所以会多留一天。"
+        />
         <p class="text-xs text-[var(--el-text-color-secondary)]">
           鱼搭服务内的每分钟自检（内存、堆、磁盘、数据库、助手、模型调用、任务积压、错误日志）。触发后按设置发告警邮件，这里只读，规则改动需改部署配置。
         </p>

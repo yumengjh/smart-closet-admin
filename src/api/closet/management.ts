@@ -119,6 +119,12 @@ export type MailUsage = {
   }>;
   errors: Array<{ errorKind: string; count: number }>;
 };
+export type FileDeletions = {
+  pending: number;
+  /** 已失败至少 5 次、仍在重试。 */
+  failing: number;
+  oldestCreatedAtMs: number | null;
+};
 export type MonitorRule = {
   rule: string;
   firing: boolean;
@@ -314,6 +320,9 @@ export const getClosetMailUsage = (days = 7) =>
   http.request<ApiResponse<MailUsage>>("get", `${root}/ops/mail`, {
     params: { days }
   });
+/** 等待删除的图片（回收站与注销账号，1.21）；只有数量。 */
+export const getClosetFileDeletions = () =>
+  http.request<ApiResponse<FileDeletions>>("get", `${root}/ops/file-deletions`);
 export const getClosetMonitor = () =>
   http.request<ApiResponse<MonitorStatus>>("get", `${root}/ops/monitor`);
 export const getClosetAssistantTokenBudget = () =>

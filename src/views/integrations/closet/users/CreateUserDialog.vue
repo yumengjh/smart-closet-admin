@@ -106,6 +106,7 @@ const submit = async () => {
     <el-form ref="formRef" :model="form" :rules="rules" label-width="104px">
       <el-form-item label="用户名" prop="username">
         <el-input v-model="form.username" autocomplete="off" maxlength="80" />
+        <span class="hint">用于登录，创建后不能修改</span>
       </el-form-item>
       <el-form-item label="昵称"
         ><el-input
@@ -113,7 +114,8 @@ const submit = async () => {
           maxlength="40"
           show-word-limit
           placeholder="可选，最多 40 个字符"
-      /></el-form-item>
+        /><span class="hint">显示在鱼搭里，用户随时能改</span></el-form-item
+      >
       <el-form-item label="角色" prop="role">
         <el-select v-model="form.role" class="w-full">
           <el-option label="普通用户" value="USER" />
@@ -142,3 +144,11 @@ const submit = async () => {
     </template>
   </el-dialog>
 </template>
+
+<style scoped>
+.hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+</style>
