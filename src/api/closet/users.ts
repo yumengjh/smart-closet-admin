@@ -21,6 +21,10 @@ export type ClosetUserSummary = {
   registeredVia: RegisteredVia;
   lastLoginAtMs: number | null;
   deactivatedAtMs: number | null;
+  /** 注销中的账号将在这个时间永久删除（1.21）；已注销但保留数据的老账号为 null。 */
+  purgeAtMs?: number | null;
+  /** 内置头像的 key（1.21）。 */
+  avatar?: string | null;
   username: string;
   /** 用户编号：与鱼搭管理接口、Umami 的 Distinct ID 相同（HMAC 前 16 位），用于从统计数据定位账号。 */
   userKey?: string;
@@ -125,6 +129,13 @@ export const updateClosetUserStatus = (username: string, enabled: boolean) =>
   >("patch", `${root}/${encodeURIComponent(username)}/status`, {
     data: { enabled }
   });
+/** 立即永久删除本人已申请注销的账号。WAITING：还有任务在跑，之后每小时重试。 */
+export const purgeClosetUser = (username: string) =>
+  http.request<ApiResponse<{ state: "PURGED" | "WAITING" }>>(
+    "delete",
+    `${root}/${encodeURIComponent(username)}`,
+    { data: { confirm: username } }
+  );
 export const updateClosetUserRole = (username: string, role: ClosetRole) =>
   http.request<
     ApiResponse<{ username: string; role: ClosetRole; revokedSessions: number }>

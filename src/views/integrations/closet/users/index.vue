@@ -12,11 +12,12 @@ import { useCurrentPermissions } from "@/composables/useCurrentPermissions";
 import ClosetUnavailable from "../ClosetUnavailable.vue";
 import CreateUserDialog from "./CreateUserDialog.vue";
 import TemporaryPasswordDialog from "./TemporaryPasswordDialog.vue";
+import UserAvatar from "./UserAvatar.vue";
 import UserDetailDrawer from "./UserDetailDrawer.vue";
 import { computed, onMounted, ref } from "vue";
 import {
   dateTime,
-  initial,
+  accountState,
   lastSeen,
   registeredViaNames
 } from "../accountLabels";
@@ -231,12 +232,11 @@ onMounted(load);
           >
             <template #default="{ row }">
               <div class="user-cell">
-                <span
-                  class="avatar"
-                  :class="{ 'avatar-muted': !row.enabled }"
-                  aria-hidden="true"
-                  >{{ initial(row.displayName || row.username) }}</span
-                >
+                <UserAvatar
+                  :avatar="row.avatar"
+                  :name="row.displayName || row.username"
+                  :muted="!row.enabled"
+                />
                 <div class="min-w-0">
                   <div class="truncate font-medium">{{ row.username }}</div>
                   <div
@@ -266,15 +266,9 @@ onMounted(load);
           <el-table-column label="状态" min-width="150">
             <template #default="{ row }">
               <div class="flex flex-wrap gap-1">
-                <el-tag v-if="row.deactivatedAtMs" type="danger" effect="plain"
-                  >已注销</el-tag
-                >
-                <el-tag
-                  v-else
-                  :type="row.enabled ? 'success' : 'info'"
-                  effect="plain"
-                  >{{ row.enabled ? "已启用" : "已禁用" }}</el-tag
-                >
+                <el-tag :type="accountState(row).type" effect="plain">{{
+                  accountState(row).label
+                }}</el-tag>
                 <el-tag
                   v-if="row.role === 'ADMIN'"
                   type="warning"
@@ -430,25 +424,6 @@ onMounted(load);
   gap: 10px;
   align-items: center;
   min-width: 0;
-}
-
-.avatar {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  border-radius: 50%;
-}
-
-.avatar-muted {
-  color: var(--el-text-color-secondary);
-  background: var(--el-fill-color);
 }
 
 .clickable-rows :deep(.el-table__row) {
