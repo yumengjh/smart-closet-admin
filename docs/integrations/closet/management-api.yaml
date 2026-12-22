@@ -1,11 +1,11 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: efb8a86518cd91264edfa37e097605f57ac773f3
-# source-sha256: 702896dd5ed0381af1615c5507ea49fad297ff9e68df264d2f98d98136c35960
+# source-commit: 996f3ab8b7fddc0f0c851ed391c56ce68ab3c321
+# source-sha256: fc1181e36348e08af49e01b1ebda573fd84c330750cecc431295b2fc415516ac
 # 更新方式：scripts/sync-closet-contract.sh [契约源仓库路径]
 openapi: 3.1.0
 info:
   title: Smart Closet Management API
-  version: 1.15.0
+  version: 1.19.0
   description: |
     鱼搭中立管理接口。默认关闭（`closet.management.enabled=false`），开启后供任意宿主平台以服务身份调用。
     设计说明见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md`；1.1（运维、KPI、大屏与数据出口、模板审核）见
@@ -17,7 +17,7 @@ info:
     `docs/design/2026-11-23-用户反馈：匿名提交与后台处理设计.md`。1.9.1 只修正说明（issue #290）：数仓 `garment_created` 只含已拥有衣物，
     衣物新增类指标不含种草，注册模式可由 `PUT /registration` 覆盖，`Wardrobe` 补齐 `styles`、`genderFits`。1.10（issue #296）用户列表与详情
     增加 `emailBound` 与打码的 `emailMasked`，不返回邮箱全文，见 `docs/design/2026-11-24-邮件模块：邮箱注册、找回密码与监控告警设计.md`。1.11 补齐运维与内容：`/ops/status` 增加 `database`，
-    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
+    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.16（issue #321）新增公告 `/announcements`：草稿、测试名单、发布、撤下、配图、统计与位置管理，见 `docs/design/2026-12-17-公告：投放位置、曝光与阅读统计设计.md` 第八节。1.17（issue #322）新增游客体验 `/guest`：开关与限流、展柜账号绑定、预览与发布快照、版本回滚、统计、访问记录与封禁，见 `docs/design/2026-12-17-游客体验：先逛再注册与展柜账号设计.md`。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
 
     认证：每个请求都必须携带 HMAC 签名头（见 `components.securitySchemes.closetHmac`）。
     时间字段均为 Unix 毫秒，字段名以 `AtMs` 结尾；日期参数为 `YYYY-MM-DD`，按 Asia/Shanghai 解释，`to` 含当天。
@@ -36,6 +36,10 @@ tags:
     description: 镜头试穿精选整套与分类（只由管理员维护，不进推荐、件数、大屏与数仓）
   - name: poses
     description: 预设动作与动作敏感检查开关（用户端、管理端各三个）
+  - name: guest
+    description: Guest experience (showcase accounts, snapshots, limits, visitor records and blocks; addresses only on the visitor and address routes)
+  - name: announcements
+    description: In-app announcements (slots, audience, schedule, impressions and reads; counts only, no user identity)
   - name: feedback
     description: 用户反馈（附带账号的才返回用户名与 userKey；不进大屏与数仓）
   - name: users
@@ -2775,6 +2779,369 @@ paths:
         '401': {"$ref": "#/components/responses/Problem"}
         '404': {"$ref": "#/components/responses/Problem"}
 
+  /guest/settings:
+    get:
+      tags: ["guest"]
+      operationId: "getGuestSettings"
+      description: "Effective guest experience settings. enabled, deployDefault and clientIpSource are read-only; enabledOverride null means the deployment default closet.guest.enabled."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSettings"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+    put:
+      tags: ["guest"]
+      operationId: "putGuestSettings"
+      description: "Replaces the whole settings object (without the three read-only fields). enabledOverride null restores the deployment default. Ranges: limits 1-100000, tryConcurrency 1-8, caps 0-500, rawRetentionDays 7-180; otherwise 400 GUEST_SETTINGS_INVALID. Recorded as GUEST_SETTINGS."
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSettingsChange"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSettings"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/showcases:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestShowcases"
+      description: "Always three items in the order FEMALE, MALE, DEFAULT. Unbound items have bound=false, null fields and zero counts. counts is what the account could publish now, before the caps."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestShowcaseList"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/showcases/{variant}/account:
+    put:
+      tags: ["guest"]
+      operationId: "bindGuestShowcase"
+      description: "Binds an ordinary account to a variant after checking its password. A wrong password, an unknown or disabled account and the reserved preset account all answer 401 BAD_CREDENTIALS and count in the login throttle. rightsConfirmed must be true (400 GUEST_RIGHTS_REQUIRED). Recorded as GUEST_SHOWCASE_BIND (variant only, never the password)."
+      parameters: [{"name": "variant", "in": "path", "schema": {"$ref": "#/components/schemas/GuestVariant"}, "required": true}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestShowcaseBind"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestShowcaseItem"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '429': {"$ref": "#/components/responses/Problem"}
+    delete:
+      tags: ["guest"]
+      operationId: "unbindGuestShowcase"
+      description: "Unbinds the variant. A published snapshot stays live. Recorded as GUEST_SHOWCASE_UNBIND."
+      parameters: [{"name": "variant", "in": "path", "schema": {"$ref": "#/components/schemas/GuestVariant"}, "required": true}]
+      responses:
+        '204': {"description": "No content"}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/preview:
+    post:
+      tags: ["guest"]
+      operationId: "previewGuestSnapshot"
+      description: "Builds a draft snapshot from the bound accounts without publishing it. Pictures are served by the preview media route for 30 minutes. checks may hold ERROR items (NO_SHOWCASE, TOO_LARGE, ACCOUNT_DISABLED) and WARN items (FEW_OUTFITS, CAPPED)."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestPreview"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/preview/{draftId}/media/{file}:
+    get:
+      tags: ["guest"]
+      operationId: "getGuestPreviewMedia"
+      description: "A picture of a preview draft (image/webp, no-store)."
+      parameters: [{"name": "draftId", "in": "path", "schema": {"type": "string", "format": "uuid"}, "required": true}, {"name": "file", "in": "path", "schema": {"type": "string"}, "required": true}]
+      responses:
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /guest/publish:
+    post:
+      tags: ["guest"]
+      operationId: "publishGuestSnapshot"
+      description: "Builds and publishes a snapshot and makes it live. With an ERROR check it answers 409 GUEST_PUBLISH_REFUSED and the problem body carries checks. Identical content makes no new version; the current one is returned. Recorded as GUEST_PUBLISH."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestPublished"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /guest/snapshots:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestSnapshots"
+      description: "At most three retained versions, newest first."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSnapshotList"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/snapshots/{version}/activate:
+    post:
+      tags: ["guest"]
+      operationId: "activateGuestSnapshot"
+      description: "Makes a retained version live again (roll back). 404 GUEST_SNAPSHOT_NOT_FOUND otherwise. Recorded as GUEST_ACTIVATE."
+      parameters: [{"name": "version", "in": "path", "schema": {"type": "string", "pattern": "^[0-9a-f]{16}$"}, "required": true}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSnapshotItem"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /guest/stats/overview:
+    get:
+      tags: ["guest"]
+      operationId: "guestStatsOverview"
+      description: "Daily totals added up over the range (Asia/Shanghai dates, default the last 30 days). conversion is registered divided by visitors, null when there are no visitors."
+      parameters: [{"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestStatsOverview"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/stats/trend:
+    get:
+      tags: ["guest"]
+      operationId: "guestStatsTrend"
+      description: "One metric per day for the last days days, zeros included."
+      parameters: [{"name": "metric", "in": "query", "schema": {"type": "string", "enum": ["visitors", "pageViews", "tries", "limited", "registered", "transferred"]}, "required": true}, {"name": "days", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 180, "default": 30}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestStatsTrend"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/stats/breakdown:
+    get:
+      tags: ["guest"]
+      operationId: "guestStatsBreakdown"
+      description: "At most 50 keys by count. device, browser, os, referrer and landing count new visitors; route counts page views."
+      parameters: [{"name": "dim", "in": "query", "schema": {"type": "string", "enum": ["device", "browser", "os", "referrer", "landing", "route"]}, "required": true}, {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestStatsBreakdown"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/visitors:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestVisitors"
+      description: "Visitor records inside the retention period, newest activity first. The only routes that return addresses and User-Agent text are this one, the visitor events and the address ranking."
+      parameters: [{"$ref": "#/components/parameters/Page"}, {"name": "size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}}, {"name": "ip", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestVisitorPage"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/visitors/{visitorId}/events:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestVisitorEvents"
+      description: "Up to 500 events of one visitor, newest first."
+      parameters: [{"name": "visitorId", "in": "path", "schema": {"type": "string"}, "required": true}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestVisitorEvents"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/ips:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestIps"
+      description: "Addresses ranked by requests or by refused requests over the last days days."
+      parameters: [{"name": "days", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 90, "default": 7}}, {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["requests", "limited"], "default": "requests"}}, {"$ref": "#/components/parameters/Page"}, {"name": "size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestIpPage"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/blocks:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestBlocks"
+      description: "Active blocks (an address or a CIDR range, with reason and expiry)."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestBlockList"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+    post:
+      tags: ["guest"]
+      operationId: "addGuestBlock"
+      description: "Adds a block for an IPv4 or IPv6 address or CIDR range. 400 GUEST_BLOCK_INVALID. Matching requests answer 403 GUEST_BLOCKED. Recorded as GUEST_BLOCK_ADD."
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestBlockRequest"}}}}
+      responses:
+        '201': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestBlock"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/blocks/{id}:
+    delete:
+      tags: ["guest"]
+      operationId: "deleteGuestBlock"
+      description: "Removes a block. Recorded as GUEST_BLOCK_DELETE."
+      parameters: [{"name": "id", "in": "path", "schema": {"type": "string", "format": "uuid"}, "required": true}]
+      responses:
+        '204': {"description": "No content"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /announcements:
+    get:
+      tags: ["announcements"]
+      operationId: listAnnouncements
+      description: Newest update first. state is the computed state (DRAFT, TESTING, SCHEDULED, LIVE, ENDED, WITHDRAWN); counts follow every filter except state. Items carry no body and the head counts of the current content version (people from the receipts, rates 0 to 1 or null).
+      parameters:
+        - {"name": "state", "in": "query", "schema": {"$ref": "#/components/schemas/AnnouncementState"}}
+        - {"name": "level", "in": "query", "schema": {"$ref": "#/components/schemas/AnnouncementLevel"}}
+        - {"name": "slot", "in": "query", "schema": {"$ref": "#/components/schemas/AnnouncementSlotKey"}}
+        - {"name": "q", "in": "query", "schema": {"type": "string", "maxLength": 100}}
+        - {"$ref": "#/components/parameters/Page"}
+        - {"$ref": "#/components/parameters/Size"}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementPage"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+    post:
+      tags: ["announcements"]
+      operationId: createAnnouncement
+      description: Creates a DRAFT. Absent fields take defaults (INFO, closable, weight 0, one week from now, INBOX only). 400 ANNOUNCEMENT_INVALID or ANNOUNCEMENT_AUDIENCE_INVALID. The signed X-Operator name is stored as created_by and updated_by. Recorded as ANNOUNCEMENT_CREATE (level and slot keys only).
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementCreate"}}}}
+      responses:
+        '201': {"description": "Created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /announcements/slots:
+    get:
+      tags: ["announcements"]
+      operationId: listAnnouncementSlots
+      description: The three slots (TOP_BAR, LOGIN, INBOX) with their switch, item limit, default frequency, note and the number of live announcements placed there.
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementSlot"}}}}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /announcements/slots/{slot}:
+    put:
+      tags: ["announcements"]
+      operationId: putAnnouncementSlot
+      description: Optimistic lock on revision (409 ANNOUNCEMENT_SLOT_CONFLICT). maxItems is 1 to 3 for TOP_BAR, fixed 1 for LOGIN, fixed 0 (unlimited) for INBOX; for those two any other value than the stored one answers 400 ANNOUNCEMENT_INVALID. Recorded as ANNOUNCEMENT_SLOT.
+      parameters:
+        - {"name": "slot", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/AnnouncementSlotKey"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementSlotChange"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementSlot"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/audience-count:
+    post:
+      tags: ["announcements"]
+      operationId: countAnnouncementAudience
+      description: Enabled accounts the audience would reach, as a number only. Fewer than 20 answers accounts null and capped true. PLATFORM and MIN_WEB_VERSION cannot be predicted and are ignored (approximate true). The tester list is ignored.
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementAudienceCountRequest"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementAudienceCount"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}:
+    get:
+      tags: ["announcements"]
+      operationId: getAnnouncement
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+    patch:
+      tags: ["announcements"]
+      operationId: patchAnnouncement
+      description: Absent fields stay; an empty summary or body clears it; an action with empty text and url clears the button. revision must match (409 ANNOUNCEMENT_REVISION_CONFLICT). A published announcement can be edited; bumpContentVersion true raises the content version so reads, dismissals and once-only records no longer apply. Recorded as ANNOUNCEMENT_EDIT with field names only.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementPatch"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+    delete:
+      tags: ["announcements"]
+      operationId: deleteAnnouncement
+      description: Deletes for good together with its receipts and statistics (use withdraw normally). Recorded as ANNOUNCEMENT_DELETE.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '204': {"description": "No Content"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/test:
+    post:
+      tags: ["announcements"]
+      operationId: testAnnouncement
+      description: Moves a DRAFT, TESTING or WITHDRAWN announcement to TESTING, visible only to audience.testers and never counted. An empty tester list answers 400 ANNOUNCEMENT_TESTERS_REQUIRED; a published one answers 409 ANNOUNCEMENT_STATE_INVALID. Recorded as ANNOUNCEMENT_TEST.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementRevision"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/publish:
+    post:
+      tags: ["announcements"]
+      operationId: publishAnnouncement
+      description: Publishes for real. Needs a future end time, at least one placement and valid fields (400 ANNOUNCEMENT_INVALID with detail). Receipts made while testing are dropped. Recorded as ANNOUNCEMENT_PUBLISH.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementRevision"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/withdraw:
+    post:
+      tags: ["announcements"]
+      operationId: withdrawAnnouncement
+      description: Takes a testing or published announcement down at once from every slot; it can be published again. removeFromInbox true also removes it from the users' announcement list. Recorded as ANNOUNCEMENT_WITHDRAW.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementWithdraw"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/image:
+    get:
+      tags: ["announcements"]
+      operationId: getAnnouncementImage
+      description: The picture (webp), drafts included, for the management preview. 404 ANNOUNCEMENT_IMAGE_NOT_FOUND without one.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '200': {"description": "Image bytes", "content": {"image/webp": {"schema": {"type": "string", "format": "binary"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+    put:
+      tags: ["announcements"]
+      operationId: putAnnouncementImage
+      description: Raw bytes with Content-Type image/jpeg, image/png or image/webp, at most 2 MB. Metadata is dropped, the long side is cut to 1280 and a 480 thumbnail is made, both webp. Recorded as ANNOUNCEMENT_IMAGE.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}, "image/png": {"schema": {"type": "string", "format": "binary"}}, "image/webp": {"schema": {"type": "string", "format": "binary"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '413': {"$ref": "#/components/responses/Problem"}
+    delete:
+      tags: ["announcements"]
+      operationId: deleteAnnouncementImage
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/stats:
+    get:
+      tags: ["announcements"]
+      operationId: getAnnouncementStats
+      description: Totals, daily, per slot and per platform numbers of one content version (default the current one) between from and to (YYYY-MM-DD, Asia/Shanghai, at most 366 days; default start of the announcement to today). People come from the receipts (one account once, counted rows only, whole version); slot people are the per day per slot sums. Anonymous login-page numbers are counts only. No user identity anywhere.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+        - {"name": "contentVersion", "in": "query", "schema": {"type": "integer", "minimum": 1}}
+        - {"$ref": "#/components/parameters/From"}
+        - {"$ref": "#/components/parameters/To"}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementStats"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+
   /models:
     get:
       tags: [models]
@@ -4212,7 +4579,7 @@ components:
     BillingCostRate: {"type": "object", "required": ["id", "model", "unit", "amountMicro", "currency", "effectiveFromMs"], "properties": {"id": {"type": "string"}, "model": {"type": "string"}, "unit": {"type": "string", "enum": ["PER_IMAGE", "PER_MTOK_IN", "PER_MTOK_OUT", "PER_SECOND"]}, "amountMicro": {"type": "integer"}, "currency": {"type": "string"}, "effectiveFromMs": {"type": "integer"}, "actor": {"type": ["string", "null"]}, "note": {"type": ["string", "null"]}}}
     BillingAlert: {"type": "object", "required": ["tier", "model", "status"], "properties": {"tier": {"type": "string"}, "model": {"type": "string"}, "status": {"type": "string", "enum": ["NO_PRICE", "NO_COST", "BELOW_COST", "LOW_MARGIN", "OK"]}, "priceMilliPoints": {"type": ["integer", "null"]}, "revenuePerUnitMicro": {"type": ["number", "null"]}, "costPerUnitMicro": {"type": ["number", "null"]}, "assumedMix": {"type": "boolean"}}}
     BillingMarginReport: {"type": "object", "required": ["fromMs", "toMs", "lines", "liabilities", "notes"], "properties": {"orderLines": {"type": "array", "description": "\u8ba2\u5355\u5e26\u6765\u7684\u6536\u5165\u4e0e\u624b\u7eed\u8d39\uff0c\u6309\u5929\u6309\u5e01\u79cd\uff1b\u8ba2\u9605\u6536\u5165\u6309\u5929\u5e73\u644a", "items": {"type": "object"}}, "totals": {"type": "array", "description": "\u5404\u5e01\u79cd\u7684\u5e95\u7ebf\uff1a\u70b9\u6570\u6536\u5165 + \u8ba2\u9605\u6536\u5165 - \u4e0a\u6e38\u6210\u672c - \u6e20\u9053\u624b\u7eed\u8d39\uff0c\u5e01\u79cd\u4e4b\u95f4\u4e0d\u6298\u7b97", "items": {"type": "object"}}, "fromMs": {"type": "integer"}, "toMs": {"type": "integer"}, "lines": {"type": "array", "items": {"type": "object"}}, "liabilities": {"type": "array", "items": {"type": "object"}}, "notes": {"type": "array", "items": {"type": "string"}}}}
-    TryOnSettingsValue: {"type": "object", "additionalProperties": false, "required": ["mode", "defaultEnabled", "dailySeconds", "dailyPoints", "totalPoints", "sessionSeconds", "startupSeconds", "firstFrameSeconds", "queueSeconds", "offerSeconds", "recordingSeconds", "recordingBytes", "storageBytes", "accountConcurrency", "accountGuardPoints"], "properties": {"mode": {"type": "string", "enum": ["FORCE_OFF", "FORCE_ON", "FOLLOW_USER"]}, "defaultEnabled": {"type": "boolean"}, "dailySeconds": {"type": "integer", "minimum": 0, "maximum": 86400}, "dailyPoints": {"type": "integer", "minimum": 0, "maximum": 1000000000}, "totalPoints": {"type": "integer", "minimum": 0, "maximum": 1000000000000}, "sessionSeconds": {"type": "integer", "minimum": 1, "maximum": 3600}, "startupSeconds": {"type": "integer", "minimum": 1, "maximum": 120}, "firstFrameSeconds": {"type": "integer", "minimum": 1, "maximum": 120}, "queueSeconds": {"type": "integer", "minimum": 1, "maximum": 600}, "offerSeconds": {"type": "integer", "minimum": 1, "maximum": 60}, "recordingSeconds": {"type": "integer", "minimum": 1, "maximum": 600}, "recordingBytes": {"type": "integer", "minimum": 1024, "maximum": 536870912}, "storageBytes": {"type": "integer", "minimum": 0, "maximum": 1099511627776}, "accountConcurrency": {"type": "integer", "minimum": 1, "maximum": 100}, "accountGuardPoints": {"type": "integer", "minimum": 0, "maximum": 3600}, "premiumEnabled": {"type": "boolean", "description": "\u9ad8\u8d28\u91cf\u5b9e\u65f6\u6863\u5f00\u5173\uff0c\u9ed8\u8ba4 false\uff1b\u7701\u7565\u65f6\u4fdd\u6301\u5173\u95ed\u3002PUT \u4e3a\u5b8c\u6574\u66ff\u6362"}, "premiumDailySeconds": {"type": "integer", "minimum": 0, "maximum": 86400, "description": "\u9ad8\u8d28\u91cf\u6863\u6bcf\u4eba\u6bcf\u5929\u7684\u514d\u8d39\u79d2\u6570\uff0c\u9ed8\u8ba4 30\uff1b\u4e0e\u6807\u51c6\u6863\u4e92\u4e0d\u501f\u7528"}, "premiumSessionSeconds": {"type": "integer", "minimum": 10, "maximum": 3600, "description": "\u9ad8\u8d28\u91cf\u6863\u5355\u6b21\u65f6\u957f\u4e0a\u9650\uff08\u79d2\uff09\uff0c\u9ed8\u8ba4 60\uff1b\u4e5f\u662f\u53d1\u7ed9\u4f9b\u5e94\u5546\u7684\u4ee4\u724c\u5c01\u9876\uff0c\u4f9b\u5e94\u5546\u8981\u6c42\u4e0d\u5c0f\u4e8e 10"}}}
+    TryOnSettingsValue: {"type": "object", "additionalProperties": false, "required": ["mode", "defaultEnabled", "dailySeconds", "dailyPoints", "totalPoints", "sessionSeconds", "startupSeconds", "firstFrameSeconds", "queueSeconds", "offerSeconds", "recordingSeconds", "recordingBytes", "storageBytes", "accountConcurrency", "accountGuardPoints"], "properties": {"mode": {"type": "string", "enum": ["FORCE_OFF", "FORCE_ON", "FOLLOW_USER"]}, "defaultEnabled": {"type": "boolean"}, "dailySeconds": {"type": "integer", "minimum": 0, "maximum": 86400}, "dailyPoints": {"type": "integer", "minimum": 0, "maximum": 1000000000}, "totalPoints": {"type": "integer", "minimum": 0, "maximum": 1000000000000}, "sessionSeconds": {"type": "integer", "minimum": 1, "maximum": 3600}, "startupSeconds": {"type": "integer", "minimum": 1, "maximum": 120}, "firstFrameSeconds": {"type": "integer", "minimum": 1, "maximum": 120}, "queueSeconds": {"type": "integer", "minimum": 1, "maximum": 600}, "offerSeconds": {"type": "integer", "minimum": 1, "maximum": 60}, "recordingSeconds": {"type": "integer", "minimum": 1, "maximum": 600}, "recordingBytes": {"type": "integer", "minimum": 1024, "maximum": 536870912}, "storageBytes": {"type": "integer", "minimum": 0, "maximum": 1099511627776}, "accountConcurrency": {"type": "integer", "minimum": 1, "maximum": 100}, "accountGuardPoints": {"type": "integer", "minimum": 0, "maximum": 3600}, "premiumEnabled": {"type": "boolean", "description": "\u9ad8\u8d28\u91cf\u5b9e\u65f6\u6863\u5f00\u5173\uff0c\u9ed8\u8ba4 false\uff1b\u7701\u7565\u65f6\u4fdd\u6301\u5173\u95ed\u3002PUT \u4e3a\u5b8c\u6574\u66ff\u6362"}, "premiumDailySeconds": {"type": "integer", "minimum": 0, "maximum": 86400, "description": "\u9ad8\u8d28\u91cf\u6863\u6bcf\u4eba\u6bcf\u5929\u7684\u514d\u8d39\u79d2\u6570\uff0c\u9ed8\u8ba4 30\uff1b\u4e0e\u6807\u51c6\u6863\u4e92\u4e0d\u501f\u7528"}, "premiumSessionSeconds": {"type": "integer", "minimum": 10, "maximum": 3600, "description": "\u9ad8\u8d28\u91cf\u6863\u5355\u6b21\u65f6\u957f\u4e0a\u9650\uff08\u79d2\uff09\uff0c\u9ed8\u8ba4 60\uff1b\u4e5f\u662f\u53d1\u7ed9\u4f9b\u5e94\u5546\u7684\u4ee4\u724c\u5c01\u9876\uff0c\u4f9b\u5e94\u5546\u8981\u6c42\u4e0d\u5c0f\u4e8e 10"}, "standardModel": {"type": "string", "enum": ["x2.1", "x2.2", "x2.2-flash"], "description": "\u6807\u51c6\u6863\u4f7f\u7528\u7684 XMax \u6a21\u578b\uff0c\u9ed8\u8ba4 x2.1\uff1b\u7701\u7565\u6309\u9ed8\u8ba4\u503c\u4fdd\u5b58\uff08PUT \u4e3a\u5b8c\u6574\u66ff\u6362\uff09\u3002\u4fdd\u5b58\u540e\u5bf9\u65b0\u4f1a\u8bdd\u751f\u6548"}}}
     TryOnSettingsChange: {"type": "object", "additionalProperties": false, "required": ["revision", "value"], "properties": {"revision": {"type": "integer", "minimum": 0}, "value": {"$ref": "#/components/schemas/TryOnSettingsValue"}}}
     TryOnReset: {"type": "object", "additionalProperties": false, "required": ["revision"], "properties": {"revision": {"type": "integer", "minimum": 0}}}
     TryOnUserPolicy: {"type": "object", "additionalProperties": false, "required": ["accessMode", "dailySeconds"], "properties": {"accessMode": {"type": "string", "enum": ["INHERIT", "ENABLED", "DISABLED"]}, "dailySeconds": {"type": ["integer", "null"], "minimum": 0, "maximum": 86400}, "premiumDailySeconds": {"type": ["integer", "null"], "minimum": 0, "maximum": 86400, "description": "\u8be5\u7528\u6237\u6bcf\u5929\u7684\u9ad8\u8d28\u91cf\u6863\u514d\u8d39\u79d2\u6570\uff1bnull \u6216\u7701\u7565\u7ee7\u627f\u5168\u5c40\u8bbe\u7f6e\u3002PUT \u4e3a\u5b8c\u6574\u66ff\u6362"}, "startupFailureLimit": {"type": ["integer", "null"], "minimum": 0, "maximum": 999, "description": "\u6bcf\u65e5\u6709\u8d39\u7528\u7684\u9996\u5e27\u524d\u5931\u8d25\u4e0a\u9650\uff1bnull \u6216\u7701\u7565\u7ee7\u627f\u9ed8\u8ba4 3\uff0c0 \u5173\u95ed\u8be5\u7528\u6237\u6b21\u6570\u9650\u5236\u3002PUT \u4e3a\u5b8c\u6574\u66ff\u6362\u3002"}}}
@@ -5043,6 +5410,314 @@ components:
         revision: {"type": "integer", "format": "int64"}
       required: ["anonymousEnabled", "revision"]
       additionalProperties: false
+    AnnouncementState: {"type": "string", "enum": ["DRAFT", "TESTING", "SCHEDULED", "LIVE", "ENDED", "WITHDRAWN"]}
+    AnnouncementLevel: {"type": "string", "enum": ["INFO", "FEATURE", "EVENT", "IMPORTANT"]}
+    AnnouncementSlotKey: {"type": "string", "enum": ["TOP_BAR", "LOGIN", "INBOX"]}
+    AnnouncementFrequency: {"type": "string", "enum": ["ONCE", "DAILY", "EVERY_OPEN", "UNTIL_CLOSED"]}
+    AnnouncementAction:
+      type: "object"
+      properties:
+        text: {"type": "string", "maxLength": 8}
+        url: {"type": "string", "maxLength": 400, "description": "A site path matching ^/[A-Za-z0-9/_\\-?=&.]{0,199}$ (not starting with //) or an https URL"}
+      additionalProperties: false
+    AnnouncementPlacement:
+      type: "object"
+      properties:
+        slot: {"$ref": "#/components/schemas/AnnouncementSlotKey"}
+        frequency: {"type": ["string", "null"], "enum": ["ONCE", "DAILY", "EVERY_OPEN", "UNTIL_CLOSED", null], "description": "null takes the slot default; ignored for INBOX"}
+      required: ["slot"]
+      additionalProperties: false
+    AnnouncementAudience:
+      type: "object"
+      description: "Versioned list of conditions that must all hold, plus testers. Condition types: SIGNED_IN {value}, REGISTERED_DAYS {min?, max?}, PLATFORM {in}, MIN_WEB_VERSION {value}, ENTITLED {value}. An unknown type answers 400 ANNOUNCEMENT_AUDIENCE_INVALID on save and never matches on read."
+      properties:
+        v: {"type": "integer", "enum": [1]}
+        all: {"type": "array", "maxItems": 10, "items": {"type": "object", "required": ["type"], "properties": {"type": {"type": "string", "enum": ["SIGNED_IN", "REGISTERED_DAYS", "PLATFORM", "MIN_WEB_VERSION", "ENTITLED"]}}}}
+        testers: {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "User names; visible to the platform like feedback user names"}
+      additionalProperties: false
+    Announcement:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        revision: {"type": "integer", "format": "int64"}
+        contentVersion: {"type": "integer"}
+        title: {"type": "string", "maxLength": 30}
+        summary: {"type": ["string", "null"], "maxLength": 60}
+        body: {"type": ["string", "null"], "maxLength": 2000}
+        level: {"$ref": "#/components/schemas/AnnouncementLevel"}
+        hasImage: {"type": "boolean"}
+        action: {"oneOf": [{"$ref": "#/components/schemas/AnnouncementAction"}, {"type": "null"}]}
+        closable: {"type": "boolean"}
+        weight: {"type": "integer", "minimum": 0, "maximum": 100}
+        startsAtMs: {"type": "integer", "format": "int64"}
+        endsAtMs: {"type": "integer", "format": "int64"}
+        publishState: {"type": "string", "enum": ["DRAFT", "TESTING", "PUBLISHED", "WITHDRAWN"]}
+        state: {"$ref": "#/components/schemas/AnnouncementState"}
+        hideInInbox: {"type": "boolean"}
+        placements: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementPlacement"}}
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+        createdBy: {"type": ["string", "null"]}
+        updatedBy: {"type": ["string", "null"]}
+        createdAtMs: {"type": "integer", "format": "int64"}
+        updatedAtMs: {"type": "integer", "format": "int64"}
+        publishedAtMs: {"type": ["integer", "null"], "format": "int64"}
+      required: ["id", "revision", "contentVersion", "title", "level", "hasImage", "closable", "weight", "startsAtMs", "endsAtMs", "publishState", "state", "hideInInbox", "placements", "audience", "createdAtMs", "updatedAtMs"]
+    AnnouncementStatsQuick:
+      type: "object"
+      properties:
+        impressionUsers: {"type": "integer", "format": "int64"}
+        readUsers: {"type": "integer", "format": "int64"}
+        clickUsers: {"type": "integer", "format": "int64"}
+        readRate: {"type": ["number", "null"]}
+        clickRate: {"type": ["number", "null"]}
+      required: ["impressionUsers", "readUsers", "clickUsers", "readRate", "clickRate"]
+    AnnouncementItem:
+      type: "object"
+      description: An announcement without body, plus stats of its current content version.
+      allOf:
+        - {"$ref": "#/components/schemas/Announcement"}
+        - {"type": "object", "properties": {"stats": {"$ref": "#/components/schemas/AnnouncementStatsQuick"}}, "required": ["stats"]}
+    AnnouncementPage:
+      type: "object"
+      properties:
+        items: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementItem"}}
+        page: {"type": "integer"}
+        size: {"type": "integer"}
+        total: {"type": "integer", "format": "int64"}
+        counts: {"type": "object", "additionalProperties": {"type": "integer", "format": "int64"}, "description": "Keyed by the six states"}
+      required: ["items", "page", "size", "total", "counts"]
+    AnnouncementCreate:
+      type: "object"
+      properties:
+        title: {"type": "string", "minLength": 1, "maxLength": 30}
+        summary: {"type": "string", "maxLength": 60}
+        body: {"type": "string", "maxLength": 2000}
+        level: {"$ref": "#/components/schemas/AnnouncementLevel"}
+        action: {"$ref": "#/components/schemas/AnnouncementAction"}
+        closable: {"type": "boolean"}
+        weight: {"type": "integer", "minimum": 0, "maximum": 100}
+        startsAtMs: {"type": "integer", "format": "int64"}
+        endsAtMs: {"type": "integer", "format": "int64", "description": "At most 90 days after startsAtMs"}
+        placements: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementPlacement"}}
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+      required: ["title"]
+      additionalProperties: false
+    AnnouncementPatch:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+        title: {"type": "string", "minLength": 1, "maxLength": 30}
+        summary: {"type": "string", "maxLength": 60}
+        body: {"type": "string", "maxLength": 2000}
+        level: {"$ref": "#/components/schemas/AnnouncementLevel"}
+        action: {"$ref": "#/components/schemas/AnnouncementAction"}
+        closable: {"type": "boolean"}
+        weight: {"type": "integer", "minimum": 0, "maximum": 100}
+        startsAtMs: {"type": "integer", "format": "int64"}
+        endsAtMs: {"type": "integer", "format": "int64"}
+        placements: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementPlacement"}}
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+        bumpContentVersion: {"type": "boolean"}
+      required: ["revision"]
+      additionalProperties: false
+    AnnouncementRevision:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+      required: ["revision"]
+      additionalProperties: false
+    AnnouncementWithdraw:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+        removeFromInbox: {"type": "boolean"}
+      required: ["revision"]
+      additionalProperties: false
+    AnnouncementAudienceCountRequest:
+      type: "object"
+      properties:
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+      required: ["audience"]
+      additionalProperties: false
+    AnnouncementAudienceCount:
+      type: "object"
+      properties:
+        accounts: {"type": ["integer", "null"], "format": "int64"}
+        approximate: {"type": "boolean"}
+        capped: {"type": "boolean"}
+      required: ["accounts", "approximate", "capped"]
+    AnnouncementSlot:
+      type: "object"
+      properties:
+        slot: {"$ref": "#/components/schemas/AnnouncementSlotKey"}
+        enabled: {"type": "boolean"}
+        maxItems: {"type": "integer"}
+        defaultFrequency: {"$ref": "#/components/schemas/AnnouncementFrequency"}
+        note: {"type": ["string", "null"]}
+        revision: {"type": "integer", "format": "int64"}
+        updatedAtMs: {"type": "integer", "format": "int64"}
+        liveCount: {"type": "integer"}
+      required: ["slot", "enabled", "maxItems", "defaultFrequency", "revision", "updatedAtMs", "liveCount"]
+    GuestVariant:
+      type: "string"
+      enum: ["FEMALE", "MALE", "DEFAULT"]
+    GuestEntries:
+      type: "object"
+      properties: {"try": {"type": "boolean"}, "renders": {"type": "boolean"}, "models": {"type": "boolean"}, "creations": {"type": "boolean"}}
+      required: ["try", "renders", "models", "creations"]
+    GuestLimits:
+      type: "object"
+      properties: {"snapshotPerMinute": {"type": "integer"}, "mediaPerMinute": {"type": "integer"}, "tryPerMinute": {"type": "integer"}, "tryPerDay": {"type": "integer"}, "tryGlobalPerDay": {"type": "integer"}, "eventsPerMinute": {"type": "integer"}, "tryConcurrency": {"type": "integer"}}
+    GuestCaps:
+      type: "object"
+      properties: {"garments": {"type": "integer"}, "outfits": {"type": "integer"}, "renders": {"type": "integer"}, "models": {"type": "integer"}, "creations": {"type": "integer"}}
+    GuestSettings:
+      type: "object"
+      properties: {"enabled": {"type": "boolean"}, "enabledOverride": {"type": ["boolean", "null"]}, "deployDefault": {"type": "boolean"}, "entries": {"$ref": "#/components/schemas/GuestEntries"}, "limits": {"$ref": "#/components/schemas/GuestLimits"}, "caps": {"$ref": "#/components/schemas/GuestCaps"}, "rawRetentionDays": {"type": "integer"}, "autoPublish": {"type": "boolean"}, "clientIpSource": {"type": "string", "description": "remoteAddr or header:<name>"}}
+      required: ["enabled", "enabledOverride", "deployDefault", "entries", "limits", "caps", "rawRetentionDays", "autoPublish", "clientIpSource"]
+    GuestSettingsChange:
+      type: "object"
+      properties: {"enabledOverride": {"type": ["boolean", "null"]}, "entries": {"$ref": "#/components/schemas/GuestEntries"}, "limits": {"$ref": "#/components/schemas/GuestLimits"}, "caps": {"$ref": "#/components/schemas/GuestCaps"}, "rawRetentionDays": {"type": "integer"}, "autoPublish": {"type": "boolean"}}
+      required: ["entries", "limits", "caps", "rawRetentionDays", "autoPublish"]
+      additionalProperties: false
+    GuestShowcaseItem:
+      type: "object"
+      properties: {"variant": {"$ref": "#/components/schemas/GuestVariant"}, "bound": {"type": "boolean"}, "username": {"type": ["string", "null"]}, "displayName": {"type": ["string", "null"]}, "boundAtMs": {"type": ["integer", "null"], "format": "int64"}, "boundBy": {"type": ["string", "null"]}, "rightsConfirmedAtMs": {"type": ["integer", "null"], "format": "int64"}, "counts": {"type": "object", "properties": {"garments": {"type": "integer"}, "outfits": {"type": "integer"}, "renders": {"type": "integer"}, "models": {"type": "integer"}, "creations": {"type": "integer"}}}, "changedSincePublish": {"type": ["boolean", "null"]}}
+      required: ["variant", "bound", "counts"]
+    GuestShowcaseList:
+      type: "object"
+      properties: {"activeVersion": {"type": ["string", "null"]}, "lastPublishedAtMs": {"type": ["integer", "null"], "format": "int64"}, "items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestShowcaseItem"}}}
+      required: ["items"]
+    GuestShowcaseBind:
+      type: "object"
+      properties: {"username": {"type": "string"}, "password": {"type": "string", "writeOnly": true}, "rightsConfirmed": {"type": "boolean"}}
+      required: ["username", "password", "rightsConfirmed"]
+      additionalProperties: false
+    GuestCheck:
+      type: "object"
+      properties: {"level": {"type": "string", "enum": ["WARN", "ERROR"]}, "code": {"type": "string"}, "variant": {"type": ["string", "null"]}, "message": {"type": "string"}}
+      required: ["level", "code", "message"]
+    GuestStatsImages:
+      type: "object"
+      properties: {"images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}}
+    GuestSummaryGarment:
+      type: "object"
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "role": {"type": ["string", "null"]}, "category": {"type": ["string", "null"]}, "color": {"type": ["string", "null"]}, "styles": {"type": "array", "items": {"type": "string"}}, "seasons": {"type": "array", "items": {"type": "string"}}, "thumbUrl": {"type": "string"}, "imageUrl": {"type": "string"}}
+    GuestSummaryOutfit:
+      type: "object"
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "garmentIds": {"type": "array", "items": {"type": "string"}}}
+    GuestSummaryToday:
+      type: "object"
+      properties: {"id": {"type": "string"}, "garmentIds": {"type": "array", "items": {"type": "string"}}, "highlights": {"type": "array", "items": {"type": "string"}}}
+    GuestSummaryPicture:
+      type: "object"
+      description: "A try-on picture (name = the outfit it was made for, outfitId), a person picture (name) or a creation (effect)."
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "outfitId": {"type": ["string", "null"]}, "effect": {"type": ["string", "null"]}, "thumbUrl": {"type": "string"}, "imageUrl": {"type": "string"}}
+    GuestVariantSummary:
+      type: "object"
+      properties: {"garments": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryGarment"}}, "outfits": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryOutfit"}}, "today": {"type": "object", "description": "Keyed by occasion (DAILY, COMMUTE, DATE, TRAVEL, SPORT).", "additionalProperties": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryToday"}}}, "renders": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}, "models": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}, "creations": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}}
+    GuestPreviewSummary:
+      type: "object"
+      description: "Names and small pictures of what the draft would publish; the published file itself has the shape of the formal endpoints and is not returned here."
+      properties: {"version": {"type": "string"}, "season": {"type": "string"}, "variants": {"type": "object", "description": "Keyed by FEMALE, MALE, DEFAULT; only bound variants appear.", "additionalProperties": {"$ref": "#/components/schemas/GuestVariantSummary"}}}
+      required: ["version", "season", "variants"]
+    GuestPreview:
+      type: "object"
+      properties: {"draftId": {"type": "string"}, "summary": {"$ref": "#/components/schemas/GuestPreviewSummary"}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}, "stats": {"$ref": "#/components/schemas/GuestStatsImages"}}
+      required: ["draftId", "summary", "checks", "stats"]
+    GuestPublished:
+      type: "object"
+      properties: {"version": {"type": "string"}, "publishedAtMs": {"type": "integer", "format": "int64"}, "images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}}
+      required: ["version", "publishedAtMs", "images", "bytes", "checks"]
+    GuestSnapshotItem:
+      type: "object"
+      properties: {"version": {"type": "string"}, "publishedAtMs": {"type": "integer", "format": "int64"}, "publishedBy": {"type": ["string", "null"]}, "active": {"type": "boolean"}, "images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}}
+      required: ["version", "publishedAtMs", "active", "images", "bytes"]
+    GuestSnapshotList:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSnapshotItem"}}}
+      required: ["items"]
+    GuestStatsOverview:
+      type: "object"
+      properties: {"from": {"type": "string"}, "to": {"type": "string"}, "visitors": {"type": "integer", "format": "int64"}, "pageViews": {"type": "integer", "format": "int64"}, "tries": {"type": "integer", "format": "int64"}, "triesCached": {"type": "integer", "format": "int64"}, "limited": {"type": "integer", "format": "int64"}, "authPrompts": {"type": "integer", "format": "int64"}, "registerClicks": {"type": "integer", "format": "int64"}, "registered": {"type": "integer", "format": "int64"}, "transferred": {"type": "integer", "format": "int64"}, "conversion": {"type": ["number", "null"]}}
+      required: ["from", "to", "visitors", "conversion"]
+    GuestStatsTrend:
+      type: "object"
+      properties: {"metric": {"type": "string"}, "points": {"type": "array", "items": {"type": "object", "properties": {"date": {"type": "string"}, "value": {"type": "integer", "format": "int64"}}}}}
+      required: ["metric", "points"]
+    GuestStatsBreakdown:
+      type: "object"
+      properties: {"dim": {"type": "string"}, "items": {"type": "array", "items": {"type": "object", "properties": {"key": {"type": "string"}, "count": {"type": "integer", "format": "int64"}}}}}
+      required: ["dim", "items"]
+    GuestVisitor:
+      type: "object"
+      properties: {"visitorId": {"type": "string"}, "firstSeenAtMs": {"type": "integer", "format": "int64"}, "lastSeenAtMs": {"type": "integer", "format": "int64"}, "firstIp": {"type": "string"}, "lastIp": {"type": "string"}, "userAgent": {"type": ["string", "null"]}, "device": {"type": "string", "enum": ["MOBILE", "TABLET", "DESKTOP", "BOT", "UNKNOWN"]}, "browser": {"type": "string"}, "os": {"type": "string"}, "referrerHost": {"type": ["string", "null"]}, "landing": {"type": ["string", "null"]}, "events": {"type": "integer"}, "transferredAtMs": {"type": ["integer", "null"], "format": "int64"}}
+    GuestVisitorPage:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestVisitor"}}, "total": {"type": "integer", "format": "int64"}, "page": {"type": "integer"}, "size": {"type": "integer"}}
+      required: ["items", "total", "page", "size"]
+    GuestVisitorEvents:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"type": "object", "properties": {"atMs": {"type": "integer", "format": "int64"}, "name": {"type": "string"}, "route": {"type": ["string", "null"]}, "ip": {"type": "string"}, "props": {"type": "object"}}}}}
+      required: ["items"]
+    GuestIpPage:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"type": "object", "properties": {"ip": {"type": "string"}, "requests": {"type": "integer", "format": "int64"}, "limited": {"type": "integer", "format": "int64"}, "tries": {"type": "integer", "format": "int64"}, "visitors": {"type": "integer", "format": "int64"}, "lastSeenAtMs": {"type": "integer", "format": "int64"}, "blocked": {"type": "boolean"}}}}, "total": {"type": "integer", "format": "int64"}, "page": {"type": "integer"}, "size": {"type": "integer"}}
+      required: ["items", "total", "page", "size"]
+    GuestBlock:
+      type: "object"
+      properties: {"id": {"type": "string"}, "cidr": {"type": "string"}, "reason": {"type": "string"}, "expiresAtMs": {"type": ["integer", "null"], "format": "int64"}, "createdAtMs": {"type": "integer", "format": "int64"}, "createdBy": {"type": ["string", "null"]}}
+      required: ["id", "cidr", "reason", "createdAtMs"]
+    GuestBlockList:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestBlock"}}}
+      required: ["items"]
+    GuestBlockRequest:
+      type: "object"
+      properties: {"cidr": {"type": "string"}, "reason": {"type": "string", "minLength": 1, "maxLength": 200}, "expiresAtMs": {"type": ["integer", "null"], "format": "int64"}}
+      required: ["cidr", "reason"]
+      additionalProperties: false
+    AnnouncementSlotChange:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+        enabled: {"type": "boolean"}
+        maxItems: {"type": "integer"}
+        defaultFrequency: {"$ref": "#/components/schemas/AnnouncementFrequency"}
+        note: {"type": ["string", "null"], "maxLength": 400}
+      required: ["revision", "enabled", "maxItems", "defaultFrequency"]
+      additionalProperties: false
+    AnnouncementStats:
+      type: "object"
+      properties:
+        contentVersion: {"type": "integer"}
+        versions: {"type": "array", "items": {"type": "integer"}}
+        totals:
+          type: "object"
+          properties:
+            impressions: {"type": "integer", "format": "int64"}
+            impressionUsers: {"type": "integer", "format": "int64"}
+            reads: {"type": "integer", "format": "int64"}
+            readUsers: {"type": "integer", "format": "int64"}
+            clicks: {"type": "integer", "format": "int64"}
+            clickUsers: {"type": "integer", "format": "int64"}
+            dismisses: {"type": "integer", "format": "int64"}
+            dismissUsers: {"type": "integer", "format": "int64"}
+            readRate: {"type": ["number", "null"]}
+            clickRate: {"type": ["number", "null"]}
+            dismissRate: {"type": ["number", "null"]}
+            anonymousImpressions: {"type": "integer", "format": "int64"}
+            anonymousClicks: {"type": "integer", "format": "int64"}
+        daily:
+          type: "array"
+          items: {"type": "object", "properties": {"day": {"type": "string", "format": "date"}, "impressions": {"type": "integer", "format": "int64"}, "reads": {"type": "integer", "format": "int64"}, "clicks": {"type": "integer", "format": "int64"}, "dismisses": {"type": "integer", "format": "int64"}}}
+        slots:
+          type: "array"
+          items: {"type": "object", "properties": {"slot": {"$ref": "#/components/schemas/AnnouncementSlotKey"}, "impressions": {"type": "integer", "format": "int64"}, "impressionUsers": {"type": "integer", "format": "int64"}, "reads": {"type": "integer", "format": "int64"}, "clicks": {"type": "integer", "format": "int64"}, "dismisses": {"type": "integer", "format": "int64"}, "clickRate": {"type": ["number", "null"]}}}
+        platforms:
+          type: "array"
+          items: {"type": "object", "properties": {"platform": {"type": "string", "enum": ["MOBILE", "DESKTOP", "PWA", "APP", "UNKNOWN"]}, "impressions": {"type": "integer", "format": "int64"}}}
+      required: ["contentVersion", "versions", "totals", "daily", "slots", "platforms"]
     ModelProvider:
       type: object
       description: 服务商；不含密钥，只有打码提示

@@ -16,8 +16,13 @@ const snapshot = ref<TryOnSettings>();
 const form = ref<TryOnSettingsValue>();
 type NumericKey = Exclude<
   keyof TryOnSettingsValue,
-  "mode" | "defaultEnabled" | "premiumEnabled"
+  "mode" | "defaultEnabled" | "premiumEnabled" | "standardModel"
 >;
+const models = [
+  { value: "x2.1", label: "X2.1 · 1 积分/秒（原来的模型）" },
+  { value: "x2.2", label: "X2.2 · 1 积分/秒（测试中，画质更好）" },
+  { value: "x2.2-flash", label: "X2.2 Flash · 0.5 积分/秒（测试中，更省）" }
+] as const;
 const groups: Array<{
   title: string;
   fields: Array<{ key: NumericKey; label: string; min: number; max: number }>;
@@ -192,6 +197,19 @@ onMounted(() => void load());
       <p class="mb-5 text-sm text-[var(--el-text-color-secondary)]">
         全站开启仍检查账号、额度、预算与资源。暂停某个账户接单可让已有会话自然结束。
       </p>
+      <el-form-item v-if="form.standardModel" label="标准档模型">
+        <el-select v-model="form.standardModel" class="w-full md:!w-96"
+          ><el-option
+            v-for="model in models"
+            :key="model.value"
+            :label="model.label"
+            :value="model.value"
+        /></el-select>
+        <p class="mt-1 text-xs text-[var(--el-text-color-secondary)]">
+          用户端“实时试穿”的标准档用它生成画面。保存后新开始的试穿生效，正在进行的不受影响；效果不好可随时选回
+          X2.1。
+        </p>
+      </el-form-item>
       <section v-for="group in groups" :key="group.title" class="mb-5">
         <h4 class="mb-3 font-medium">{{ group.title }}</h4>
         <template v-if="group.title === '高质量'">
