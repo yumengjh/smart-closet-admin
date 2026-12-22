@@ -45,6 +45,7 @@ export type NavigationRoute = {
     | "closet-presets"
     | "closet-onboarding"
     | "closet-looks"
+    | "closet-plays"
     | "closet-poses"
     | "closet-creation-showcases"
     | null;

@@ -83,6 +83,7 @@ export const routeComponentRegistry: Record<
   "closet-onboarding": () =>
     import("@/views/integrations/closet/onboarding/index.vue"),
   "closet-looks": () => import("@/views/integrations/closet/looks/index.vue"),
+  "closet-plays": () => import("@/views/integrations/closet/plays/index.vue"),
   "closet-poses": () => import("@/views/integrations/closet/poses/index.vue"),
   "closet-creation-showcases": () =>
     import("@/views/integrations/closet/creation/Showcases.vue"),

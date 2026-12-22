@@ -50,6 +50,7 @@ export type NavigationMenu = {
     | "closet-presets"
     | "closet-onboarding"
     | "closet-looks"
+    | "closet-plays"
     | "closet-poses"
     | "closet-creation-showcases"
     | null;

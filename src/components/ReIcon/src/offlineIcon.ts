@@ -14,6 +14,7 @@ import RiTimerLine from "~icons/ri/timer-line?raw";
 import RiImageEditLine from "~icons/ri/image-edit-line?raw";
 import RiBookOpenLine from "~icons/ri/book-open-line?raw";
 import RiMoneyCnyCircleLine from "~icons/ri/money-cny-circle-line?raw";
+import RiMagicLine from "~icons/ri/magic-line?raw";
 import RiGalleryLine from "~icons/ri/gallery-line?raw";
 import RiBarChartLine from "~icons/ri/bar-chart-line?raw";
 import RiUserSettingsLine from "~icons/ri/user-settings-line?raw";
@@ -57,6 +58,7 @@ const icons = [
   ["ri/image-edit-line", RiImageEditLine],
   ["ri/book-open-line", RiBookOpenLine],
   ["ri/money-cny-circle-line", RiMoneyCnyCircleLine],
+  ["ri/magic-line", RiMagicLine],
   ["ri/gallery-line", RiGalleryLine],
   ["ri/bar-chart-line", RiBarChartLine],
   ["ri/user-settings-line", RiUserSettingsLine],
