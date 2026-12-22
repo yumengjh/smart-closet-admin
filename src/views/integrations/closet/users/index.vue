@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   listClosetUsers,
+  updateClosetUserStatus,
   type ClosetUserQuery,
   type RegisteredVia,
   type ClosetRole,
@@ -10,10 +11,13 @@ import {
 import { useClosetRequest } from "../useClosetRequest";
 import { useCurrentPermissions } from "@/composables/useCurrentPermissions";
 import ClosetUnavailable from "../ClosetUnavailable.vue";
+import CloseUserDialog from "./CloseUserDialog.vue";
 import CreateUserDialog from "./CreateUserDialog.vue";
 import TemporaryPasswordDialog from "./TemporaryPasswordDialog.vue";
 import UserAvatar from "./UserAvatar.vue";
 import UserDetailDrawer from "./UserDetailDrawer.vue";
+import { message } from "@/utils/message";
+import { ElMessageBox } from "element-plus";
 import { computed, onMounted, ref } from "vue";
 import {
   dateTime,
@@ -117,6 +121,34 @@ const openDetail = (row: ClosetUserSummary) => {
   selected.value = row;
   detailOpen.value = true;
 };
+const closeOpen = ref(false);
+const closing = ref<ClosetUserSummary>();
+const openPurge = (row: ClosetUserSummary) => {
+  closing.value = row;
+  closeOpen.value = true;
+};
+const reopen = async (row: ClosetUserSummary) => {
+  if (!can("closet:user:write")) return;
+  const name = row.displayName
+    ? `${row.username}（${row.displayName}）`
+    : row.username;
+  try {
+    await ElMessageBox.confirm(
+      `${name} 会恢复正常，可以重新登录，数据不变。`,
+      "取消注销",
+      { confirmButtonText: "取消注销", cancelButtonText: "返回" }
+    );
+  } catch {
+    return;
+  }
+  try {
+    await updateClosetUserStatus(row.username, true);
+    message("已取消注销，账号恢复正常", { type: "success" });
+  } catch {
+    message("没有成功，请刷新后重试", { type: "error" });
+  }
+  void load();
+};
 const onCreated = (result: {
   username: string;
   temporaryPassword: string | null;
@@ -210,7 +242,7 @@ onMounted(load);
             @change="search"
           >
             <el-option label="未注销" :value="false" />
-            <el-option label="已注销" :value="true" />
+            <el-option label="注销中或已注销" :value="true" />
           </el-select>
           <el-button type="primary" plain @click="search">查询</el-button>
           <el-button v-if="filtered" link @click="reset">清空筛选</el-button>
@@ -337,13 +369,29 @@ onMounted(load);
               dateTime(row.createdAtMs)
             }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right" align="right">
+          <el-table-column label="操作" width="210" fixed="right" align="right">
             <template #default="{ row }"
               ><el-button link type="primary" @click.stop="openDetail(row)"
                 >详情</el-button
               >
+              <template v-if="row.deactivatedAtMs">
+                <el-button
+                  v-if="can('closet:user:write')"
+                  link
+                  type="primary"
+                  @click.stop="reopen(row)"
+                  >取消注销</el-button
+                >
+                <el-button
+                  v-if="can('closet:user:delete')"
+                  link
+                  type="danger"
+                  @click.stop="openPurge(row)"
+                  >立即删除</el-button
+                >
+              </template>
               <el-button
-                v-if="can('closet:tryon:read')"
+                v-else-if="can('closet:tryon:read')"
                 link
                 type="primary"
                 @click.stop="
@@ -383,6 +431,7 @@ onMounted(load);
       </template>
     </el-card>
     <UserDetailDrawer v-model="detailOpen" :user="selected" @changed="load" />
+    <CloseUserDialog v-model="closeOpen" :user="closing" @done="load" />
     <CreateUserDialog
       v-model="createOpen"
       @created="onCreated"

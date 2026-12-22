@@ -43,6 +43,7 @@ const adminActions: Record<string, string> = {
   USER_CREATED: "创建用户",
   USER_ENABLED: "启用用户",
   USER_DISABLED: "禁用用户",
+  USER_CLOSED: "注销账号",
   USER_PURGED: "删除已注销账号",
   ROLE_CHANGED: "修改角色",
   PASSWORD_RESET: "重置密码",
