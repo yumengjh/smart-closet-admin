@@ -11,7 +11,6 @@ import {
   type LoginLock,
   listClosetUserSessions,
   listPortableLinks,
-  purgeClosetUser,
   resetClosetUserPassword,
   revokeClosetUserSessions,
   revokePortableLink,
@@ -29,6 +28,7 @@ import {
 import { isClosetServiceUnavailable } from "@/api/closet/errors";
 import ClosetUnavailable from "../ClosetUnavailable.vue";
 import TemporaryPasswordDialog from "./TemporaryPasswordDialog.vue";
+import CloseUserDialog from "./CloseUserDialog.vue";
 import UserAvatar from "./UserAvatar.vue";
 import { useCurrentPermissions } from "@/composables/useCurrentPermissions";
 import { message } from "@/utils/message";
@@ -167,47 +167,19 @@ const quotaPercent = (used: number, limit: number) =>
 const closingText = computed(() => {
   const user = detail.value;
   if (!user?.deactivatedAtMs) return "";
-  const when = `用户于 ${dateTime(user.deactivatedAtMs)} 申请注销`;
+  const when = user.closedByAdmin
+    ? `管理员于 ${dateTime(user.deactivatedAtMs)} 注销了这个账号`
+    : `用户于 ${dateTime(user.deactivatedAtMs)} 申请注销`;
   return user.purgeAtMs
-    ? `${when}，${dateTime(user.purgeAtMs)} 之后删除全部数据。在那之前本人登录可以取消，这里也可以取消。`
+    ? `${when}，${dateTime(user.purgeAtMs)} 之后删除全部数据。${user.closedByAdmin ? "本人不能登录取消，只能在这里取消。" : "在那之前本人登录可以取消，这里也可以取消。"}`
     : `${when}。当时的说明是保留数据，所以不会自动删除。可以恢复账号，或由你立即删除。`;
 });
-/** 不能撤销，要再输入一遍用户名。删除后这个用户就查不到了，所以关掉详情。 */
-const purge = async () => {
-  if (!detail.value || !can("closet:user:delete") || saving.value) return;
-  const username = detail.value.username;
-  try {
-    await ElMessageBox.prompt(
-      `衣物、搭配、照片和其他个人数据会全部删除，不能找回。输入用户名 ${username} 确认。`,
-      "立即删除账号",
-      {
-        type: "warning",
-        confirmButtonText: "永久删除",
-        confirmButtonClass: "el-button--danger",
-        cancelButtonText: "取消",
-        inputValidator: value => value === username || "用户名不一致"
-      }
-    );
-  } catch {
-    return;
-  }
-  saving.value = true;
-  try {
-    const { data } = await purgeClosetUser(username);
-    emit("changed");
-    if (data.state === "PURGED") {
-      message("账号已删除，图片在后台陆续删除", { type: "success" });
-      emit("update:modelValue", false);
-    } else {
-      message("还有任务在跑，跑完后会自动删除", { type: "warning" });
-      await load();
-    }
-  } catch (error) {
-    if (isClosetServiceUnavailable(error)) unavailable.value = true;
-    else message("没有删除成功，请刷新后重试", { type: "error" });
-  } finally {
-    saving.value = false;
-  }
+const closeOpen = ref(false);
+/** 删除后这个用户就查不到了，所以关掉详情。 */
+const onClosed = (deleted: boolean) => {
+  emit("changed");
+  if (deleted) emit("update:modelValue", false);
+  else void load();
 };
 const unlock = () =>
   writeAccount(
@@ -245,7 +217,11 @@ const updateStatus = () => {
   const enabled = !detail.value.enabled;
   return writeAccount(
     username => updateClosetUserStatus(username, enabled),
-    enabled ? "用户已启用" : "用户已禁用",
+    enabled
+      ? detail.value.deactivatedAtMs
+        ? "已取消注销，账号恢复正常"
+        : "用户已启用"
+      : "用户已禁用",
     enabled
       ? undefined
       : "禁用后该用户全部会话和便携登录链接将失效，用户会立即退出全部设备。"
@@ -468,12 +444,12 @@ const clearTemporaryPassword = () => {
             }}</el-button
           >
           <el-button
-            v-if="detail.deactivatedAtMs && can('closet:user:delete')"
+            v-if="can('closet:user:delete')"
             type="danger"
             plain
             :disabled="saving"
-            @click="purge"
-            >立即删除</el-button
+            @click="closeOpen = true"
+            >{{ detail.deactivatedAtMs ? "立即删除" : "注销账号" }}</el-button
           >
         </div>
 
@@ -882,6 +858,7 @@ const clearTemporaryPassword = () => {
         </el-tabs>
       </template>
     </div>
+    <CloseUserDialog v-model="closeOpen" :user="detail" @done="onClosed" />
     <TemporaryPasswordDialog
       v-model="tempPasswordOpen"
       :password="temporaryPassword"

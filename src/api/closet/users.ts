@@ -23,6 +23,8 @@ export type ClosetUserSummary = {
   deactivatedAtMs: number | null;
   /** 注销中的账号将在这个时间永久删除（1.21）；已注销但保留数据的老账号为 null。 */
   purgeAtMs?: number | null;
+  /** 由管理员注销，本人不能登录取消（1.21）。 */
+  closedByAdmin?: boolean;
   /** 内置头像的 key（1.21）。 */
   avatar?: string | null;
   username: string;
@@ -129,7 +131,18 @@ export const updateClosetUserStatus = (username: string, enabled: boolean) =>
   >("patch", `${root}/${encodeURIComponent(username)}/status`, {
     data: { enabled }
   });
-/** 立即永久删除本人已申请注销的账号。WAITING：还有任务在跑，之后每小时重试。 */
+/** 代为注销：立即停用，等待期满后永久删除；本人不能登录取消。 */
+export const closeClosetUser = (username: string) =>
+  http.request<
+    ApiResponse<{
+      username: string;
+      purgeAtMs: number;
+      revokedSessions: number;
+    }>
+  >("post", `${root}/${encodeURIComponent(username)}/closing`, {
+    data: { confirm: username }
+  });
+/** 立即永久删除已注销的账号。WAITING：还有任务在跑，之后每小时重试。 */
 export const purgeClosetUser = (username: string) =>
   http.request<ApiResponse<{ state: "PURGED" | "WAITING" }>>(
     "delete",
